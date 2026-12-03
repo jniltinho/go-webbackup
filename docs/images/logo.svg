@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" role="img" aria-label="go-webbackup">
+  <rect width="32" height="32" fill="#1c2633"/>
+  <rect y="28" width="32" height="4" fill="#e8a200"/>
+  <path d="M7 8h18v5H7zM7 15h18v5H7z" fill="none" stroke="#f2f4f7" stroke-width="2"/>
+  <path d="M10 10.5h2M10 17.5h2" stroke="#e8a200" stroke-width="2"/>
+</svg>

@@ -110,7 +110,7 @@ async function cancel(j) {
                every column, and in the cell's title everywhere (as in the dashboard) -->
           <td v-if="j.enabled && j.next_run" :title="when(j.next_run)">
             {{ relative(j.next_run) }}
-            <time class="mono ml-2 text-fg-muted max-2xl:hidden" :datetime="j.next_run">{{ when(j.next_run) }}</time>
+            <time class="mono ml-2 text-fg-muted max-[110rem]:hidden" :datetime="j.next_run">{{ when(j.next_run) }}</time>
           </td>
           <td v-else>—</td>
           <td>{{ retention(j) }}</td>
@@ -128,7 +128,9 @@ async function cancel(j) {
             <button v-else-if="j.last_run" type="button" class="lastrun" :title="t('Open the run')" @click="watching = j.last_run.id">
               <StatusBadge :status="j.last_run.status" />
               <span>{{ relative(j.last_run.created_at) }}</span>
-              <time class="mono text-fg-muted max-2xl:hidden" :datetime="j.last_run.created_at">{{ when(j.last_run.created_at) }}</time>
+              <time class="mono text-fg-muted max-[110rem]:hidden" :datetime="j.last_run.created_at">{{
+                when(j.last_run.created_at)
+              }}</time>
             </button>
             <span v-else class="text-fg-muted">{{ t('never') }}</span>
           </td>

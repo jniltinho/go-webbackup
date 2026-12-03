@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">go-webbackup: the pieces</title>
+  <desc id="desc">A browser reaches go-webbackup serve, which serves the API and the embedded Vue console and keeps sessions, roles and the audit trail. serve puts runs on Redis, the Asynq queue; go-webbackup worker takes them, fires the schedules and applies retention. The worker runs a script on each database server, directly with the client tools beside it or over SSH on the server itself, and the dump comes back as a stream. It uploads the stream to a destination (S3, a local directory or an rclone provider) under a temporary name and renames it once verified, and sends the notification mail. serve and worker share one data directory: the SQLite database, the secret key file and the Redis file.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="960" rx="8" fill="#0d1420"/>
+  <g>
+    <rect x="320" y="100" width="520" height="780" rx="8" fill="#151d2b" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 262 234 H 344" marker-end="url(#arrow)"/>
+    <path d="M 580 298 V 358" marker-end="url(#arrow)"/>
+    <path d="M 580 458 V 518" marker-end="url(#arrow)"/>
+    <path d="M 816 560 H 870 V 234 H 900" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+    <path d="M 816 610 H 900" marker-end="url(#arrow)"/>
+    <path d="M 816 650 H 858 V 812 H 900" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="32" y="170" width="230" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="344" y="170" width="472" height="128" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="344" y="358" width="472" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="344" y="518" width="472" height="156" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="344" y="734" width="472" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="170" width="268" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="518" width="268" height="156" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="762" width="268" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">go-webbackup: the pieces</text>
+    <text x="344" y="142" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup: one container, or one host</text>
+    <text x="56" y="213" font-size="22" fill="#f2f4f7" font-weight="600">Browser</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="56" y="248">web console</tspan>
+      <tspan x="56" y="276">(Vue 3 app)</tspan>
+    </text>
+    <text x="368" y="213" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup serve</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="368" y="248">API and the embedded console;</tspan>
+      <tspan x="368" y="276">sessions, roles, audit trail</tspan>
+    </text>
+    <text x="368" y="401" font-size="22" fill="#f2f4f7" font-weight="600">Redis</text>
+    <text x="368" y="436" font-size="18" fill="#b4bdca">Asynq queue: runs, triggers, mail</text>
+    <text x="368" y="561" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup worker</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="368" y="596">dumps, schedules (cron), retention;</tspan>
+      <tspan x="368" y="624">database client tools, pigz</tspan>
+      <tspan x="368" y="652">and rclone beside it</tspan>
+    </text>
+    <text x="368" y="777" font-size="22" fill="#f2f4f7" font-weight="600">Data directory</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="368" y="812">SQLite (WAL), the secret key file,</tspan>
+      <tspan x="368" y="840">the Redis file: shared by both</tspan>
+    </text>
+    <text x="924" y="213" font-size="22" fill="#f2f4f7" font-weight="600">Database servers</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="924" y="248">MySQL · MariaDB</tspan>
+      <tspan x="924" y="276">PostgreSQL</tspan>
+    </text>
+    <text x="924" y="561" font-size="22" fill="#f2f4f7" font-weight="600">Destinations</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="924" y="596">S3</tspan>
+      <tspan x="924" y="624">local directory</tspan>
+      <tspan x="924" y="652">rclone provider</tspan>
+    </text>
+    <text x="924" y="805" font-size="22" fill="#f2f4f7" font-weight="600">Mail (SMTP)</text>
+    <text x="924" y="840" font-size="18" fill="#b4bdca">run notifications</text>
+    <text x="32" y="142" font-size="18" fill="#9ec1f0">HTTP or HTTPS</text>
+    <text x="596" y="336" font-size="18" fill="#9ec1f0">enqueue</text>
+    <text x="596" y="496" font-size="18" fill="#9ec1f0">tasks</text>
+    <text font-size="18" fill="#9ec1f0">
+      <tspan x="900" y="336">script on stdin (sh -s),</tspan>
+      <tspan x="900" y="364">directly or over SSH;</tspan>
+      <tspan x="900" y="392">the dump streams back</tspan>
+    </text>
+    <text x="900" y="492" font-size="18" fill="#9ec1f0">upload, verify, rename</text>
+    <text x="40" y="924" font-size="18" fill="#b4bdca">Passwords never travel in process arguments: every script goes to sh -s on stdin.</text>
+  </g>
+</svg>

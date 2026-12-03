@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 0 1200 490" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">go-webbackup: database dumps, streamed to your storage</title>
+  <desc id="desc">The database servers (MySQL, MariaDB, PostgreSQL) are dumped by go-webbackup, directly or over SSH. go-webbackup, one container holding the console, the queue and the worker, streams each verified dump to a destination: S3, a local directory or any rclone provider. A browser reaches the web console over HTTP or HTTPS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="490" rx="8" fill="#0d1420"/>
+  <g>
+    
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 340 214 H 450" marker-end="url(#arrow)"/>
+    <path d="M 750 214 H 860" marker-end="url(#arrow)"/>
+    <path d="M 600 278 V 350" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="40" y="150" width="300" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="450" y="150" width="300" height="128" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="860" y="150" width="300" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="450" y="350" width="300" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">go-webbackup: database dumps, streamed to your storage</text>
+    <text x="64" y="193" font-size="22" fill="#f2f4f7" font-weight="600">Database servers</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="64" y="228">MySQL · MariaDB</tspan>
+      <tspan x="64" y="256">PostgreSQL</tspan>
+    </text>
+    <text x="474" y="193" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="474" y="228">console · queue · worker</tspan>
+      <tspan x="474" y="256">in one container</tspan>
+    </text>
+    <text x="884" y="193" font-size="22" fill="#f2f4f7" font-weight="600">Destinations</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="884" y="228">S3 · local directory</tspan>
+      <tspan x="884" y="256">any rclone provider</tspan>
+    </text>
+    <text x="474" y="393" font-size="22" fill="#f2f4f7" font-weight="600">Your browser</text>
+    <text x="474" y="428" font-size="18" fill="#b4bdca">the web console</text>
+    <text x="395" y="124" font-size="18" fill="#9ec1f0" text-anchor="middle">direct or over SSH</text>
+    <text x="805" y="124" font-size="18" fill="#9ec1f0" text-anchor="middle">streamed and verified</text>
+    <text x="616" y="322" font-size="18" fill="#9ec1f0">HTTP or HTTPS</text>
+  </g>
+</svg>

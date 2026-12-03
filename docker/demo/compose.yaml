@@ -1,0 +1,43 @@
+# A demo of go-webbackup with fictitious data: the console, three database servers and an S3 store, all on this
+# machine. Every password below is a demo value for these throwaway containers — never reuse one.
+#
+#   docker compose -f docker/demo/compose.yaml up -d --build
+#   scripts/demo-seed.sh                      # sample databases, servers, destinations, jobs and a few runs
+#   http://localhost:8090                     # admin / the GO_WEBBACKUP_ADMIN_PASSWORD below
+#   docker compose -f docker/demo/compose.yaml down -v
+name: webbackup-demo
+services:
+  webbackup:
+    build:
+      context: ../..
+      args:
+        VERSION: ${VERSION:-dev}
+    image: go-webbackup:latest
+    ports:
+      - "127.0.0.1:8090:8080"
+    environment:
+      GO_WEBBACKUP_TIMEZONE: UTC
+      GO_WEBBACKUP_TLS_MODE: "off"
+      GO_WEBBACKUP_ADMIN_PASSWORD: demo-admin-2026
+    volumes:
+      - data:/data
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: demo-maria-2026
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: demo-mysql-2026
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: demo-postgres-2026
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: demoaccess
+      RUSTFS_SECRET_KEY: demo-secret-2026
+      RUSTFS_VOLUMES: /data
+volumes:
+  data:

@@ -1,0 +1,70 @@
+# go-webbackup with each service in its own container: the console, the worker and Redis.
+#
+#   docker compose -f docker-compose.services.yaml up -d          # the published image → http://localhost:8080
+#   docker compose -f docker-compose.services.yaml up -d --build  # the image built from this source tree instead
+#   docker compose -f docker-compose.services.yaml exec web cat /data/admin-password.txt
+#
+# It keeps its data in the same volume as docker-compose.yaml (the all-in-one): stop that one before starting this,
+# and the servers, jobs and backups are still there. One worker only: the worker is also the scheduler.
+x-app: &app
+  image: ghcr.io/jniltinho/go-webbackup:latest
+  build:
+    context: .
+    args:
+      VERSION: ${VERSION:-dev}
+  restart: unless-stopped
+  # the console and the worker share the database, the secret key and the local-directory destinations
+  volumes:
+    - webbackup-data:/data
+  environment: &env
+    GO_WEBBACKUP_REDIS_ADDR: redis:6379
+    # the time zone of the schedules and of the dates in file names
+    GO_WEBBACKUP_TIMEZONE: ${GO_WEBBACKUP_TIMEZONE:-UTC}
+    # off | self-signed | cert (then also GO_WEBBACKUP_TLS_CERT_FILE and GO_WEBBACKUP_TLS_KEY_FILE)
+    GO_WEBBACKUP_TLS_MODE: ${GO_WEBBACKUP_TLS_MODE:-off}
+
+services:
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # the append-only file keeps queued runs across a restart; reachable from this compose network only
+    command: ["redis-server", "--appendonly", "yes", "--save", ""]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *app
+    command: ["go-webbackup", "serve"]
+    ports:
+      # loopback only: put a reverse proxy in front, or turn TLS on and publish "8080:8080"
+      - "127.0.0.1:${GO_WEBBACKUP_PORT:-8080}:8080"
+    environment:
+      <<: *env
+      # first start only; without it a password is generated into /data/admin-password.txt
+      GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: ["go-webbackup", "worker"]
+    # the image's health check asks the console; this container has none (the console's own check covers the worker)
+    healthcheck:
+      disable: true
+    # the worker stops its dump and hands the run back to the queue
+    stop_grace_period: 60s
+    depends_on:
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+volumes:
+  webbackup-data:
+  redis-data:

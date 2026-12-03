@@ -1,0 +1,30 @@
+# go-webbackup, all in one container: the console, the worker and Redis, with the data in a named volume.
+#
+#   docker compose up -d                                          # the published image → http://localhost:8080
+#   docker compose up -d --build                                  # the image built from this source tree instead
+#   docker compose exec webbackup cat /data/admin-password.txt    # the first administrator's password
+#
+# The same with each service in its own container: docker-compose.services.yaml
+services:
+  webbackup:
+    image: ghcr.io/jniltinho/go-webbackup:latest
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
+    container_name: go-webbackup
+    restart: unless-stopped
+    ports:
+      # loopback only: put a reverse proxy in front, or turn TLS on and publish "8080:8080"
+      - "127.0.0.1:${GO_WEBBACKUP_PORT:-8080}:8080"
+    environment:
+      # the time zone of the schedules and of the dates in file names
+      GO_WEBBACKUP_TIMEZONE: ${GO_WEBBACKUP_TIMEZONE:-UTC}
+      # off | self-signed | cert (then also GO_WEBBACKUP_TLS_CERT_FILE and GO_WEBBACKUP_TLS_KEY_FILE)
+      GO_WEBBACKUP_TLS_MODE: ${GO_WEBBACKUP_TLS_MODE:-off}
+      # first start only; without it a password is generated into /data/admin-password.txt
+      GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
+    volumes:
+      - webbackup-data:/data
+volumes:
+  webbackup-data:

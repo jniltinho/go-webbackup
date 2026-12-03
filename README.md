@@ -1,217 +1,119 @@
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="go-webbackup: MySQL, MariaDB and PostgreSQL backups in your browser" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/jniltinho/go-webbackup/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/jniltinho/go-webbackup?sort=semver&color=blue&label=release"></a>
+  <a href="https://github.com/jniltinho/go-webbackup/actions/workflows/docker.yml"><img alt="Docker image" src="https://github.com/jniltinho/go-webbackup/actions/workflows/docker.yml/badge.svg"></a>
+  <a href="https://github.com/jniltinho/go-webbackup/pkgs/container/go-webbackup"><img alt="Container image" src="https://img.shields.io/badge/image-ghcr.io-2496ED"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
+
+<p align="center">
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-what-you-get">Features</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://github.com/jniltinho/go-webbackup/releases/latest">Download</a>
+</p>
+
 # go-webbackup
 
-A web console for backing up **MySQL, MariaDB and PostgreSQL** servers to **S3** (AWS, RustFS, MinIO…), a
-**local directory** or any storage provider **rclone** supports — with jobs, schedules, a queue, retention, users with roles and an
-audit trail. One binary (the console is embedded), one all-in-one Docker image.
+**A web console that backs up your MySQL, MariaDB and PostgreSQL servers on a schedule, for the people who are
+tired of maintaining backup scripts in cron.**
 
-- Go, [Echo](https://echo.labstack.com), [Asynq](https://github.com/hibiken/asynq) (Redis queue), SQLite (WAL,
-  through the pure Go [modernc.org/sqlite](https://modernc.org/sqlite)), Cobra CLI
-- Vue 3, Tailwind CSS, [Vite+](https://viteplus.dev) (`vp`); English and Português (Brasil); nine themes, each flat
-  or with volume
-- Dumps are made by the native tools (`mysqldump`/`mariadb-dump`, `pg_dump`, `pg_dumpall`) and **streamed** to the
-  destination: a database larger than the platform's disk is fine
+Self-hosted in one container, with nothing to install on the database servers. Register a server, say where the
+files go, create a job: the dumps are made by the databases' own tools, verified, and kept for as long as you say.
+Open source under the MIT license.
 
-## Quick start
+<p align="center">
+  <img src="docs/images/diagram-simple.svg" alt="Database servers → go-webbackup → S3, a local directory or an rclone provider" width="900">
+</p>
 
-```bash
-docker compose up -d --build
-```
+## ✨ Why go-webbackup
 
-Open <http://localhost:8080> and sign in as `admin`. The first start generates its password into the data volume:
+- 🧰 **No more cron scripts** — jobs with a schedule, a queue and a worker; run one now, follow it live, cancel it.
+- ✅ **A backup you can trust** — every dump is verified while it streams and gets its backup name only then. A
+  failed or interrupted dump leaves no file that looks like a backup, and each file has its SHA-256 in the catalog.
+- 📦 **Bigger than your disk is fine** — dumps are streamed straight to the destination; nothing is spooled.
+- ☁️ **Your storage, any storage** — S3 and compatible services, a local directory, or any provider rclone
+  supports (SFTP, WebDAV, Google Drive, Azure Blob, Backblaze B2…).
+- 🗓️ **Retention that thinks in calendars** — the last N days, one per month, one per year; old backups go only
+  after a new one of the same database is safely stored.
+- 🔐 **Built for a team** — four roles, an audit trail of every action, stored credentials encrypted, and secrets
+  never placed in a process argument or a log.
+- 🔓 **Plain files, no lock-in** — `.sql.gz` and `pg_dump` files you restore with `mysql` and `pg_restore`, with
+  or without go-webbackup.
 
-```bash
-docker exec go-webbackup cat /data/admin-password.txt
-```
-
-(or set `GO_WEBBACKUP_ADMIN_PASSWORD` before the first start). Then, in the console: add a **server**, test it,
-add a **destination**, create a **job** and press *Run now*.
-
-The published image is `ghcr.io/jniltinho/go-webbackup` (tags `latest`, `X.Y.Z`, `X.Y`):
+## 🚀 Quick start
 
 ```bash
 docker run -d --name go-webbackup -p 127.0.0.1:8080:8080 -v webbackup-data:/data ghcr.io/jniltinho/go-webbackup:latest
+docker exec go-webbackup cat /data/admin-password.txt     # the generated password of "admin"
 ```
 
-The image runs Redis, the console (`go-webbackup serve`) and the worker (`go-webbackup worker`) under
-supervisord, as an unprivileged user, and ships `mariadb-client`, `postgresql-client-18`, `pigz` and `rclone`.
-Everything it keeps is in `/data`.
+Open <http://localhost:8080>, sign in as `admin`, then: add a **server** and test it, add a **destination**,
+create a **job** and press *Run now*.
 
-## How a backup is made
+Prefer Compose? Take [`docker-compose.yaml`](docker-compose.yaml) and run `docker compose up -d` (the same
+all-in-one container), or [`docker-compose.services.yaml`](docker-compose.services.yaml) for Redis, the console and
+the worker each in its own container. Without Docker, the [release archive](https://github.com/jniltinho/go-webbackup/releases/latest)
+holds one binary: see [Install the binary](docs/install-binary.md).
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/02-dashboard.png" alt="The dashboard: counts, the latest runs, the last 24 hours and the next scheduled runs" width="100%">
+</p>
+
+| Jobs and runs on one screen | A job: what, when, for how long |
+|---|---|
+| ![Jobs and runs](docs/screenshots/07-jobs.png) | ![The job form](docs/screenshots/08-new-job.png) |
+| **A run, with its log** | **The catalog of backups** |
+| ![The detail of a run](docs/screenshots/10-run-detail.png) | ![The catalog of backups](docs/screenshots/11-backups.png) |
+
+All the screens, themes included: [docs/screenshots](docs/screenshots/README.md).
+
+## 🧩 What you get
 
 | | |
 |---|---|
-| **Direct** | the platform's own client tools connect to the database port |
-| **SSH** | the dump runs on the server with the tools installed there and comes back through the SSH session (key or login and password). Nothing is installed or written on the server. The SSH host key is recorded on the first *Test* and checked ever after |
+| **Databases** | MySQL, MariaDB and PostgreSQL, dumped with `mysqldump` / `mariadb-dump`, `pg_dump` and `pg_dumpall` (roles and tablespaces). Reached directly, or over SSH with the tools already on the server |
+| **Destinations** | S3 (AWS, RustFS, MinIO…) with multipart upload, a local directory, or a provider picked from the installed rclone's list and configured in a form |
+| **Schedule and retention** | All databases or a chosen list; hourly, daily, weekly, monthly or cron, in your time zone; days, months and years of retention; critical databases that hold deletion back when they fail |
+| **Runs** | A Redis queue, live progress and log, cancel, e-mail on failure or always; a run interrupted by a restart resumes |
+| **Security** | Administrator, Operator, Read-only and Report roles; audit trail with CSV export; credentials encrypted with AES-256-GCM; SSH host keys recorded and checked; HTTPS built in or behind a proxy |
+| **Console** | Vue 3 embedded in one Go binary; nine themes, flat or with volume; English and Português (Brasil); no CDN |
 
-A job backs up **all databases** of a server (as they are at each run, minus an exclude list) or the **selected**
-ones, picked from the server's live list. Every database becomes one file:
+What it does not do: physical backups, point-in-time recovery, or restore from the console. The
+[documentation](docs/README.md#where-it-stands) says so plainly.
 
-```
-<server>/<database>/<database>-<YYYYMMDD_HHMM>-<id>.sql.gz     MySQL / MariaDB (gzip; "-r2" after <id> on a retried attempt)
-<server>/<database>/<database>-<YYYYMMDD_HHMM>-<id>.dump       PostgreSQL (pg_dump custom format)
-<server>/_globals/globals-<YYYYMMDD_HHMM>-<id>.sql.gz          PostgreSQL roles and tablespaces
-```
-
-### Destinations
+## 📚 Documentation
 
 | | |
 |---|---|
-| **S3** | AWS S3 and compatible services (RustFS, MinIO, …): endpoint, region, bucket, prefix, keys |
-| **Local directory** | a directory the platform can write to (in the container, a mounted volume) |
-| **Storage provider through rclone** | SFTP, FTP, WebDAV, SMB, Google Drive, Dropbox, Box, Azure Blob, Backblaze B2, Google Cloud Storage, Swift… — every provider of the [rclone](https://rclone.org) that is installed, picked from a list and configured in a form with that provider's own options. *Custom configuration* takes a section of `rclone.conf` written by hand (layered remotes such as crypt, or anything the form does not cover) |
+| [Install with Docker](docs/install-docker.md) | The image, the two Compose files, the first backup |
+| [Install the binary](docs/install-binary.md) | A Linux host with your own Redis; the command line |
+| [Deployment](docs/deployment.md) | Every configuration key, the data directory, backing up the console, upgrading |
+| [Standalone HTTPS](docs/standalone-https.md) · [Behind a reverse proxy](docs/reverse-proxy.md) | HTTPS from go-webbackup itself, or nginx / Caddy in front |
+| [Servers and jobs](docs/servers-and-jobs.md) | Direct or SSH, schedules, retention as it is applied, file names |
+| [Destinations](docs/destinations.md) | S3, a local directory, rclone providers, the largest file |
+| [Restore](docs/restore.md) | Getting a backup back with the databases' own tools |
+| [Security](docs/security.md) · [Architecture](docs/architecture.md) | Secrets, roles, the audit trail; how a run works inside |
+| [Themes](docs/themes.md) · [Development](docs/development.md) | The look and its contract; building, testing, releasing |
 
-About the rclone providers:
+Everything starts at [docs/README.md](docs/README.md); changes per release are in the [changelog](CHANGELOG.md).
 
-- the form asks what rclone asks: the option names and their help are rclone's, in English; advanced options go
-  under *Other options* as `name = value` lines ([rclone's documentation](https://rclone.org/overview/) lists
-  them per provider);
-- passwords are stored the way rclone stores them, inside the encrypted configuration; no credential is shown
-  again — an empty secret field keeps the stored one;
-- **OAuth providers** (Google Drive, Dropbox, Box, …): on a computer with a browser run
-  `rclone authorize "drive"` (the provider's rclone name) and paste the JSON it prints into *token*. When rclone
-  refreshes the token the platform stores the new one. Two operations overlapping on the same destination each
-  refresh on their own: harmless for Google, Dropbox and Microsoft, a risk where a refresh token is single-use
-  (Box) — give such a destination to one job at a time;
-- **SFTP**: rclone checks the server's host key only when `known_hosts_file` is set — put it under *Other
-  options* (for example `known_hosts_file = /data/known_hosts`, a file in the data volume);
-- a provider must be able to receive a stream and to move or copy on its side: the *Test* button and every run
-  check it. OneDrive, pCloud, Mega and a few others cannot receive a stream and are refused with that reason —
-  the platform never stages a dump on its own disk. WebDAV depends on the server (`vendor`): Nextcloud, ownCloud
-  and rclone do, a plain server does not;
-- while a destination holds backups only its credentials can change, not its provider, path or other options.
-
-A dump is verified while it streams (exit status of the tool, end of the gzip stream, completion marker, table
-count) and is written under a temporary `.part` name; only a verified dump gets its backup name. A failed,
-cancelled or interrupted dump leaves no file that looks like a backup. The SHA-256 of every file is in the catalog.
-
-### Settings in the console
-
-*Settings* (administrators) has one tab per subject:
-
-- **General** — the console's name (header, browser tab, subject of every mail) and the headline of the sign-in page;
-- **E-mail (SMTP)** — the mail server of the job notifications, with a test message;
-- **Operation** — session lifetime, the time limit of a run, how long the audit trail and the system log are
-  kept, and the part size of an S3 upload. These start from `config.toml` (or the `GO_WEBBACKUP_*` variables);
-  once saved in the console, the saved value is the one used, by the console and by the worker alike;
-- **Platform** — read-only: version, time zone, address, HTTPS mode, data directory, concurrent runs, Redis.
-  These are what a process needs before it can read the database, so they stay in `config.toml`.
-
-### Retention
-
-Per job: keep the backups of the last **N days**, the first backup of each month for **M months** and the first
-of each year for **Y years**. Old backups of a database are deleted only after a new backup of *that* database
-was stored in the same run — never when the run was cancelled, stored nothing, or a database marked *critical*
-failed. `N = 0` keeps everything.
-
-### Large databases
-
-- nothing is spooled: memory and disk use on the platform do not grow with the size of the dump;
-- S3 uploads are multipart with `s3_chunk_mb` parts (64 MiB → at most 625 GiB per file; raise it for more);
-- `pigz` compresses in parallel when present; `--single-transaction` keeps InnoDB tables unlocked;
-- a run has a time limit (`run_timeout_hours`, 24 by default);
-- add a lifecycle rule to the bucket that removes incomplete multipart uploads and `*.part` objects after a day.
-
-### Restore
+## 🛠 Build from source
 
 ```bash
-gunzip -c shop-20261203_0305-42.sql.gz | mysql -u root -p                 # MySQL / MariaDB
-pg_restore -U postgres -d shop --clean --if-exists shop-20261203_0305-42.dump  # PostgreSQL
-gunzip -c globals-20261203_0305-40.sql.gz | psql -U postgres               # roles, before the databases
+make dist                         # release archives for Linux amd64 and arm64, built inside Docker
+make deps && make build-prod      # bin/go-webbackup with the console embedded (Go 1.27, Node 24)
+make check                        # gofmt, vet, lint and the tests
 ```
 
-## Encryption
+More in [Development](docs/development.md).
 
-- **Database connection** (per server): client default, disabled, required, or required with the certificate
-  verified.
-- **Console** (`tls_mode`): `off` (plain HTTP, e.g. behind a reverse proxy — then set `secure_cookie = true`),
-  `self-signed` (a certificate is generated once and kept in the data directory) or `cert` (`tls_cert_file` and
-  `tls_key_file`, a certificate issued for the console's name).
-- Stored passwords and keys are encrypted (AES-256-GCM) with `<data>/webbackup.key`. **Back that file up with
-  the database**: without it no stored credential can be read.
+## License
 
-## Users and roles
-
-| Role | Can |
-|---|---|
-| Administrator | everything: servers, destinations, jobs, users, settings, audit |
-| Operator | run and cancel jobs, test connections, list databases, download backups |
-| Read-only | see servers, destinations, jobs, runs and backups |
-| Report | see the dashboard, runs, backups and the audit trail, and export it (CSV) |
-
-Every change, sign-in, denial, download and test is recorded in the audit trail; the platform's own events (runs,
-retention, mail) in the system log. Both live in the SQLite database and are pruned after `log_retention_days`.
-
-```bash
-docker exec -it go-webbackup go-webbackup user add maria --role operator --name "Maria Silva"
-docker exec -it go-webbackup go-webbackup user passwd admin
-docker exec go-webbackup go-webbackup user list
-```
-
-## Configuration
-
-A TOML file (`--config`, or `GO_WEBBACKUP_CONFIG`) and/or `GO_WEBBACKUP_<KEY>` environment variables; the
-environment wins. Every key, with its default, is described in [`config.toml.example`](config.toml.example).
-
-| Variable | Default | |
-|---|---|---|
-| `GO_WEBBACKUP_ADDR` | `127.0.0.1:8080` (`0.0.0.0:8080` in the image) | listen address |
-| `GO_WEBBACKUP_DATA_DIR` | `data` (`/data` in the image) | database, key, certificate |
-| `GO_WEBBACKUP_REDIS_ADDR` | `127.0.0.1:6379` | queue |
-| `GO_WEBBACKUP_TIMEZONE` | `Local` | schedules and file names |
-| `GO_WEBBACKUP_TLS_MODE` | `off` | `off`, `self-signed`, `cert` |
-| `GO_WEBBACKUP_WORKER_CONCURRENCY` | `2` | runs in parallel |
-| `GO_WEBBACKUP_ADMIN_PASSWORD` | generated | first start only |
-
-## Building
-
-Nothing but Docker is needed:
-
-```bash
-make dist      # dist/go-webbackup_<version>_linux_{amd64,arm64}.tar.gz and checksums.txt (Dockerfile.build)
-make docker    # the all-in-one image
-make run       # docker compose up on http://localhost:8080
-```
-
-With Go 1.27 and Node 24 installed:
-
-```bash
-make deps && make build-prod      # bin/go-webbackup with the console embedded
-make check                        # gofmt, vet, lint, Go and frontend tests
-cd frontend && npx vp dev         # console with hot reload, /api proxied to 127.0.0.1:8080
-```
-
-Without Docker the binary needs a Redis server and, on the same machine, the client tools for direct mode:
-
-```bash
-go-webbackup serve  --config config.toml &
-go-webbackup worker --config config.toml
-```
-
-Releases: a `vX.Y.Z` tag builds the archives and the GitHub Release (`.github/workflows/release.yml`) and
-publishes the image to GitHub Packages (`.github/workflows/docker.yml`). The steps are in
-[`.claude/skills/create-release`](.claude/skills/create-release/SKILL.md).
-
-## Layout
-
-```
-cmd/                 Cobra commands: serve, worker, user, healthcheck, version
-internal/config      TOML + environment
-internal/database    SQLite (WAL) and schema
-internal/model       tables
-internal/secret      encryption of stored credentials
-internal/executor    runs a script locally or over SSH
-internal/engine      MySQL/MariaDB and PostgreSQL: list, dump, verify
-internal/storage     local, S3 and rclone destinations
-internal/service     business rules: servers, jobs, runs, retention, users, audit
-internal/jobs        Asynq queue, scheduler and worker
-internal/server      Echo API, roles, TLS, embedded console
-frontend/            Vue console (src/themes: one file per theme; src/locales/pt-BR: translation)
-web/                 go:embed of the built console
-openspec/            the specification this was built from
-```
-
-## Limits
-
-- Logical dumps only: no physical backups, no WAL / binlog archiving, no point-in-time recovery.
-- Restore is done with the databases' own tools (above), not from the console.
-- The bundled MySQL client is MariaDB's; for a server it cannot talk to, use SSH mode and the server's own tools.
+[MIT](LICENSE) © 2026 jniltinho

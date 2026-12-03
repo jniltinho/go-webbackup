@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">The all-in-one image</title>
+  <desc id="desc">One container runs, under supervisord and as the unprivileged user webbackup (uid 10001): Redis on 127.0.0.1:6379 with its file in /data/redis; go-webbackup serve, the console and the API on port 8080; and go-webbackup worker with mariadb-client, postgresql-client-18, pigz and rclone. A browser reaches the published port 8080. The worker reaches the database servers directly or over SSH and writes to the destinations: S3, a mounted directory or an rclone provider. Everything the container keeps is in the volume mounted on /data: the database, the secret key, the Redis file and the generated certificate.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="900" rx="8" fill="#0d1420"/>
+  <g>
+    <rect x="330" y="100" width="500" height="560" rx="8" fill="#151d2b" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 260 340 H 354" marker-end="url(#arrow)"/>
+    <path d="M 580 660 V 700" marker-end="url(#arrow)"/>
+    <path d="M 806 456 H 866 V 224 H 900" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+    <path d="M 806 500 H 900" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="40" y="290" width="220" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="160" width="452" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="290" width="452" height="100" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="420" width="452" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="330" y="700" width="500" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="160" width="260" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="420" width="260" height="156" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">The all-in-one image</text>
+    <text x="354" y="142" font-size="22" fill="#f2f4f7" font-weight="600">Container (supervisord)</text>
+    <text x="64" y="333" font-size="22" fill="#f2f4f7" font-weight="600">Browser</text>
+    <text x="64" y="368" font-size="18" fill="#b4bdca">port 8080</text>
+    <text x="378" y="203" font-size="22" fill="#f2f4f7" font-weight="600">Redis</text>
+    <text x="378" y="238" font-size="18" fill="#b4bdca">127.0.0.1:6379, file in /data/redis</text>
+    <text x="378" y="333" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup serve</text>
+    <text x="378" y="368" font-size="18" fill="#f2f4f7">the console and the API, port 8080</text>
+    <text x="378" y="463" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup worker</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="378" y="498">mariadb-client, postgresql-client-18,</tspan>
+      <tspan x="378" y="526">pigz and rclone</tspan>
+    </text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="354" y="596">runs as the unprivileged user</tspan>
+      <tspan x="354" y="624">webbackup (uid 10001)</tspan>
+    </text>
+    <text x="354" y="743" font-size="22" fill="#f2f4f7" font-weight="600">Volume on /data</text>
+    <text x="354" y="778" font-size="18" fill="#b4bdca">database, key, Redis file, certificate</text>
+    <text x="924" y="203" font-size="22" fill="#f2f4f7" font-weight="600">Database servers</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="924" y="238">direct, or</tspan>
+      <tspan x="924" y="266">over SSH</tspan>
+    </text>
+    <text x="924" y="463" font-size="22" fill="#f2f4f7" font-weight="600">Destinations</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="924" y="498">S3</tspan>
+      <tspan x="924" y="526">a mounted directory</tspan>
+      <tspan x="924" y="554">rclone provider</tspan>
+    </text>
+    <text x="40" y="262" font-size="18" fill="#9ec1f0">-p 127.0.0.1:8080:8080</text>
+    <text x="40" y="864" font-size="18" fill="#b4bdca">Health check: go-webbackup healthcheck (the console, the database, Redis and a worker).</text>
+  </g>
+</svg>

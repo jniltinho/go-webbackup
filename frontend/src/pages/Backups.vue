@@ -43,7 +43,7 @@ async function copy(sum) {
         <select v-model="f.status" class="inp w-auto">
           <option value="stored">{{ t('stored') }}</option>
           <option value="deleted">{{ t('deleted') }}</option>
-          <option value="">{{ t('All') }}</option>
+          <option value="all">{{ t('All') }}</option>
         </select>
       </label>
     </div>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">Standalone HTTPS (tls_mode = self-signed or cert)</title>
+  <desc id="desc">Browsers reach go-webbackup serve over HTTPS on addr, with TLS 1.2 or newer and the session cookie marked Secure. The certificate is one of two: self-signed, generated once and kept in data_dir as tls-cert.pem and tls-key.pem, with extra names from tls_hosts; or cert, your own certificate and key named by tls_cert_file and tls_key_file. The health check accepts the console own certificate on the loopback address.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="600" rx="8" fill="#0d1420"/>
+  <g>
+    
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 240 250 H 360" marker-end="url(#arrow)"/>
+    <path d="M 740 226 H 820" marker-end="url(#arrow)"/>
+    <path d="M 740 280 H 780 V 394 H 820" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="40" y="200" width="200" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="360" y="186" width="380" height="128" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="820" y="110" width="340" height="156" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="820" y="330" width="340" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">Standalone HTTPS (tls_mode = self-signed or cert)</text>
+    <text x="64" y="243" font-size="22" fill="#f2f4f7" font-weight="600">Browser</text>
+    <text x="64" y="278" font-size="18" fill="#b4bdca">the console</text>
+    <text x="384" y="229" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup serve</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="384" y="264">HTTPS on addr, TLS 1.2 or newer;</tspan>
+      <tspan x="384" y="292">session cookie Secure</tspan>
+    </text>
+    <text x="844" y="153" font-size="22" fill="#f2f4f7" font-weight="600">self-signed</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="844" y="188">generated once,</tspan>
+      <tspan x="844" y="216">kept in data_dir;</tspan>
+      <tspan x="844" y="244">tls_hosts adds names</tspan>
+    </text>
+    <text x="844" y="373" font-size="22" fill="#f2f4f7" font-weight="600">cert</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="844" y="408">your certificate:</tspan>
+      <tspan x="844" y="436">tls_cert_file, tls_key_file</tspan>
+    </text>
+    <text x="40" y="172" font-size="18" fill="#9ec1f0">https://, straight to addr</text>
+    <text x="40" y="564" font-size="18" fill="#b4bdca">The health check accepts the console&#x27;s own certificate on the loopback address.</text>
+  </g>
+</svg>

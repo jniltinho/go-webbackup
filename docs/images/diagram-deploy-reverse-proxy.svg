@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">Behind a reverse proxy (tls_mode = off)</title>
+  <desc id="desc">Browsers reach a reverse proxy, nginx or Caddy, over HTTPS on port 443. The proxy passes every request, with the Host header unchanged, to go-webbackup serve over plain HTTP on 127.0.0.1:8080. The console runs with tls_mode off and secure_cookie true. The console has no trusted-proxy setting: the audit trail and the sign-in throttle see the proxy address, not the browser. Every write must carry an Origin whose host equals the Host header the console receives.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="600" rx="8" fill="#0d1420"/>
+  <g>
+    
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 240 220 H 330" marker-end="url(#arrow)"/>
+    <path d="M 670 220 H 780" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="40" y="170" width="200" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="330" y="170" width="340" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="780" y="170" width="380" height="156" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="330" y="380" width="830" height="100" rx="8" fill="#151d2b" stroke="#e8a200" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">Behind a reverse proxy (tls_mode = off)</text>
+    <text x="64" y="213" font-size="22" fill="#f2f4f7" font-weight="600">Browser</text>
+    <text x="64" y="248" font-size="18" fill="#b4bdca">the console</text>
+    <text x="354" y="213" font-size="22" fill="#f2f4f7" font-weight="600">Reverse proxy</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="354" y="248">nginx or Caddy;</tspan>
+      <tspan x="354" y="276">TLS on 443, Host kept</tspan>
+    </text>
+    <text x="804" y="213" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup serve</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="804" y="248">tls_mode = off</tspan>
+      <tspan x="804" y="276">addr = 127.0.0.1:8080</tspan>
+      <tspan x="804" y="304">secure_cookie = true</tspan>
+    </text>
+    <text x="40" y="140" font-size="18" fill="#9ec1f0">https://backup.example.com</text>
+    <text x="760" y="140" font-size="18" fill="#9ec1f0" text-anchor="end">http://127.0.0.1:8080</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="354" y="420">No trusted-proxy setting: the audit trail and the sign-in throttle</tspan>
+      <tspan x="354" y="448">see the address of the proxy, not of the browser.</tspan>
+    </text>
+    <text x="40" y="564" font-size="18" fill="#b4bdca">Every write must carry an Origin whose host equals the Host header the console receives.</text>
+  </g>
+</svg>

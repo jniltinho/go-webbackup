@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" version="1.1" role="img" aria-labelledby="title desc">
+  <title id="title">The release binary on a Linux host</title>
+  <desc id="desc">On one Linux host, go-webbackup serve and go-webbackup worker run from the same configuration file. serve puts runs on a Redis that you provide (redis_addr, redis_password) and the worker takes them. Both share one data_dir with the database, the key and temporary files. A browser reaches serve on addr, 127.0.0.1:8080 by default. The worker reaches the database servers directly or over SSH and writes to the destinations. You install Redis, the database client tools, gzip or pigz, and rclone for S3 and rclone destinations.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9ec1f0"/>
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 10 0 L 0 5 L 10 10 Z" fill="#9ec1f0"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="860" rx="8" fill="#0d1420"/>
+  <g>
+    <rect x="330" y="100" width="500" height="650" rx="8" fill="#151d2b" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#9ec1f0" stroke-width="2" stroke-linejoin="round">
+    <path d="M 260 224 H 354" marker-end="url(#arrow)"/>
+    <path d="M 580 288 V 330" marker-end="url(#arrow)"/>
+    <path d="M 580 430 V 472" marker-end="url(#arrow)"/>
+    <path d="M 806 504 H 858 V 380 H 900" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+    <path d="M 806 556 H 900" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="40" y="174" width="220" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="160" width="452" height="128" rx="8" fill="#1c5596" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="330" width="452" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="472" width="452" height="128" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="354" y="630" width="452" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="330" width="260" height="100" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+    <rect x="900" y="472" width="260" height="156" rx="8" fill="#1e2939" stroke="#2e3b4f" stroke-width="1.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="26" fill="#f2f4f7" font-weight="600">The release binary on a Linux host</text>
+    <text x="354" y="142" font-size="22" fill="#f2f4f7" font-weight="600">Your Linux host</text>
+    <text x="64" y="217" font-size="22" fill="#f2f4f7" font-weight="600">Browser</text>
+    <text x="64" y="252" font-size="18" fill="#b4bdca">the console</text>
+    <text x="378" y="203" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup serve</text>
+    <text font-size="18" fill="#f2f4f7">
+      <tspan x="378" y="238">--config config.toml</tspan>
+      <tspan x="378" y="266">the console and the API</tspan>
+    </text>
+    <text x="378" y="373" font-size="22" fill="#f2f4f7" font-weight="600">Redis</text>
+    <text x="378" y="408" font-size="18" fill="#b4bdca">yours: redis_addr, redis_password</text>
+    <text x="378" y="515" font-size="22" fill="#f2f4f7" font-weight="600">go-webbackup worker</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="378" y="550">--config config.toml</tspan>
+      <tspan x="378" y="578">queue, schedules, dumps</tspan>
+    </text>
+    <text x="378" y="673" font-size="22" fill="#f2f4f7" font-weight="600">data_dir</text>
+    <text x="378" y="708" font-size="18" fill="#b4bdca">database, key, tmp: one for both</text>
+    <text x="924" y="373" font-size="22" fill="#f2f4f7" font-weight="600">Database servers</text>
+    <text x="924" y="408" font-size="18" fill="#b4bdca">direct, or over SSH</text>
+    <text x="924" y="515" font-size="22" fill="#f2f4f7" font-weight="600">Destinations</text>
+    <text font-size="18" fill="#b4bdca">
+      <tspan x="924" y="550">S3</tspan>
+      <tspan x="924" y="578">local directory</tspan>
+      <tspan x="924" y="606">rclone provider</tspan>
+    </text>
+    <text x="40" y="146" font-size="18" fill="#9ec1f0">addr: 127.0.0.1:8080</text>
+    <text x="40" y="824" font-size="18" fill="#b4bdca">You install Redis, the database client tools, gzip or pigz, and rclone (S3 and rclone destinations).</text>
+  </g>
+</svg>
