@@ -4,6 +4,7 @@ base/
 # local configuration, data and secrets
 config.toml
 data/
+redis/
 *.db
 *.db-wal
 *.db-shm

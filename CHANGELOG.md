@@ -5,7 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-—
+### Changed
+- The Compose files keep the data in directories beside the file (`./data`, and `./redis` in
+  `docker-compose.services.yaml`) instead of named volumes; a one-shot `init` service gives `./data` to the
+  console's user. Coming from the named volume: stop the container and copy the volume's content into `./data`
+  before the first start.
 
 ## [0.1.0] — 2026-12-03
 

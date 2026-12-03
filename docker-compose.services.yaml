@@ -4,8 +4,9 @@
 #   docker compose -f docker-compose.services.yaml up -d --build  # the image built from this source tree instead
 #   docker compose -f docker-compose.services.yaml exec web cat /data/admin-password.txt
 #
-# It keeps its data in the same volume as docker-compose.yaml (the all-in-one): stop that one before starting this,
-# and the servers, jobs and backups are still there. One worker only: the worker is also the scheduler.
+# The data is in ./data and ./redis beside this file. ./data is the same directory docker-compose.yaml (the all-in-one)
+# uses: stop that one before starting this, and the servers, jobs and backups are still there.
+# One worker only: the worker is also the scheduler.
 x-app: &app
   image: ghcr.io/jniltinho/go-webbackup:latest
   build:
@@ -15,7 +16,7 @@ x-app: &app
   restart: unless-stopped
   # the console and the worker share the database, the secret key and the local-directory destinations
   volumes:
-    - webbackup-data:/data
+    - ./data:/data
   environment: &env
     GO_WEBBACKUP_REDIS_ADDR: redis:6379
     # the time zone of the schedules and of the dates in file names
@@ -24,13 +25,20 @@ x-app: &app
     GO_WEBBACKUP_TLS_MODE: ${GO_WEBBACKUP_TLS_MODE:-off}
 
 services:
+  # ./data is made by Docker as root; the console runs as an unprivileged user (uid 10001) and must own it
+  init:
+    <<: *app
+    user: root
+    entrypoint: ["chown", "webbackup:webbackup", "/data"]
+    restart: "no"
+
   redis:
     image: redis:8-alpine
     restart: unless-stopped
     # the append-only file keeps queued runs across a restart; reachable from this compose network only
     command: ["redis-server", "--appendonly", "yes", "--save", ""]
     volumes:
-      - redis-data:/data
+      - ./redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -48,6 +56,8 @@ services:
       # first start only; without it a password is generated into /data/admin-password.txt
       GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
     depends_on:
+      init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -64,7 +74,3 @@ services:
         condition: service_healthy
       web:
         condition: service_started
-
-volumes:
-  webbackup-data:
-  redis-data:

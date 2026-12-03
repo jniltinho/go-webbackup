@@ -1,17 +1,29 @@
-# go-webbackup, all in one container: the console, the worker and Redis, with the data in a named volume.
+# go-webbackup, all in one container: the console, the worker and Redis, with the data in ./data beside this file.
 #
 #   docker compose up -d                                          # the published image → http://localhost:8080
 #   docker compose up -d --build                                  # the image built from this source tree instead
 #   docker compose exec webbackup cat /data/admin-password.txt    # the first administrator's password
 #
 # The same with each service in its own container: docker-compose.services.yaml
+x-image: &image
+  image: ghcr.io/jniltinho/go-webbackup:latest
+  build:
+    context: .
+    args:
+      VERSION: ${VERSION:-dev}
+
 services:
+  # ./data is made by Docker as root; the console runs as an unprivileged user (uid 10001) and must own it
+  init:
+    <<: *image
+    user: root
+    entrypoint: ["chown", "webbackup:webbackup", "/data"]
+    restart: "no"
+    volumes:
+      - ./data:/data
+
   webbackup:
-    image: ghcr.io/jniltinho/go-webbackup:latest
-    build:
-      context: .
-      args:
-        VERSION: ${VERSION:-dev}
+    <<: *image
     container_name: go-webbackup
     restart: unless-stopped
     ports:
@@ -25,6 +37,7 @@ services:
       # first start only; without it a password is generated into /data/admin-password.txt
       GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
     volumes:
-      - webbackup-data:/data
-volumes:
-  webbackup-data:
+      - ./data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully

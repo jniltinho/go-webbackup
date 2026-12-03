@@ -2,6 +2,7 @@ base
 .git
 config.toml
 data
+redis
 bin
 dist
 *.db

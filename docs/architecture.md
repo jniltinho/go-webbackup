@@ -25,7 +25,7 @@ SQLite and a task to Redis, the worker picks the task up and writes its progress
 it from there by polling.
 
 The all-in-one image runs the three under supervisord in one container;
-`docker-compose.services.yaml` runs each in its own container on the same image and the same data volume; with the
+`docker-compose.services.yaml` runs each in its own container on the same image and the same data directory; with the
 release binary you start `serve` and `worker` yourself beside your Redis. See
 [Install with Docker](install-docker.md) and [Install the binary](install-binary.md).
 

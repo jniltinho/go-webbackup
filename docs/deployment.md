@@ -110,6 +110,9 @@ docker run --rm -v webbackup-data:/data -v "$PWD":/out debian:bookworm-slim tar 
 docker start go-webbackup
 ```
 
+With one of the Compose files the data directory is `./data` beside the file: `docker compose stop`, copy the
+directory (as root: it belongs to uid 10001), `docker compose start`.
+
 To restore, extract the archive into an empty volume (or `data_dir`) and start the same or a newer version. Keep
 the copy as carefully as the credentials it holds.
 

@@ -131,13 +131,14 @@ database can be read, Redis answers and a worker is connected; otherwise the ans
 
 ## With Docker Compose
 
-The repository has two Compose files at its root. Both use the published image, keep `/data` in the named volume
-`webbackup-data` and publish the console on the host's loopback address.
+The repository has two Compose files at its root. Both use the published image, keep the data in directories beside
+the Compose file (`./data`, and `./redis` in the one-container-per-service file) and publish the console on the
+host's loopback address.
 
 | File | What runs | Choose it when |
 |---|---|---|
 | [`docker-compose.yaml`](../docker-compose.yaml) | One container, `go-webbackup`: Redis, the console and the worker (the all-in-one image as it is) | You want the simplest thing that works |
-| [`docker-compose.services.yaml`](../docker-compose.services.yaml) | Three containers: `redis` (`redis:8-alpine`, append-only, its own volume, not published), `web` (`go-webbackup serve`) and `worker` (`go-webbackup worker`) | You want separate logs, restarts and resource limits for each process, and a Redis of its own |
+| [`docker-compose.services.yaml`](../docker-compose.services.yaml) | Three containers: `redis` (`redis:8-alpine`, append-only, its data in `./redis`, not published), `web` (`go-webbackup serve`) and `worker` (`go-webbackup worker`) | You want separate logs, restarts and resource limits for each process, and a Redis of its own |
 
 All in one:
 
@@ -169,14 +170,20 @@ Both read these variables from your shell or from a `.env` file beside them:
 | `GO_WEBBACKUP_ADMIN_PASSWORD` | empty | The first administrator's password, first start only; empty generates one |
 | `VERSION` | `dev` | The version compiled into the binary when the image is built here |
 
+Where the data is: `./data` beside the Compose file holds everything the console keeps (the database, the secret
+key, the generated password and certificate, local-directory destinations under `/data`). Docker makes the
+directory as root, and the console runs as an unprivileged user (uid 10001), so both files start with a one-shot
+`init` service that gives `./data` to that user and exits. To back the console up, stop it and copy `./data`
+([Deployment](deployment.md)); to move it to another host, move the Compose file and the directory together.
+
 Things to know about the one-container-per-service file:
 
-- The console and the worker are the same image started with a different command; they share the data volume
-  (the database, the secret key and any local-directory destination under it) and reach Redis at `redis:6379`.
+- The console and the worker are the same image started with a different command; they share `./data` (the
+  database, the secret key and any local-directory destination under it) and reach Redis at `redis:6379`.
 - **One worker only**: the worker is also the scheduler. Do not scale it.
 - The worker container has no health check of its own; the console's `/api/health`, and so the health of the `web`
   container, already says whether a worker is connected.
-- It uses the **same data volume** as the all-in-one file. Stop one before starting the other; the servers, the
+- It uses the **same `./data` directory** as the all-in-one file. Stop one before starting the other; the servers, the
   jobs and the backup catalog are still there. Each file has its own Redis, so a run that was still queued when
   you switched is not carried over: the worker ends it as failed, and you start it again.
 
