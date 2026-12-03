@@ -4,9 +4,10 @@
 
 <p align="center">
   <a href="https://github.com/jniltinho/go-webbackup/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/jniltinho/go-webbackup?sort=semver&color=blue&label=release"></a>
-  <a href="https://github.com/jniltinho/go-webbackup/actions/workflows/docker.yml"><img alt="Docker image" src="https://github.com/jniltinho/go-webbackup/actions/workflows/docker.yml/badge.svg"></a>
-  <a href="https://github.com/jniltinho/go-webbackup/pkgs/container/go-webbackup"><img alt="Container image" src="https://img.shields.io/badge/image-ghcr.io-2496ED"></a>
+  <a href="https://github.com/jniltinho/go-webbackup/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/jniltinho/go-webbackup/total?label=downloads&color=blue"></a>
+  <a href="https://github.com/jniltinho/go-webbackup/pkgs/container/go-webbackup"><img alt="Container image" src="https://img.shields.io/badge/ghcr.io-go--webbackup-blue?logo=docker&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <a href="https://github.com/jniltinho/go-webbackup/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/jniltinho/go-webbackup?style=social"></a>
 </p>
 
 <p align="center">
@@ -58,7 +59,7 @@ create a **job** and press *Run now*.
 Prefer Compose? Take [`docker-compose.yaml`](docker-compose.yaml) and run `docker compose up -d` (the same
 all-in-one container), or [`docker-compose.services.yaml`](docker-compose.services.yaml) for Redis, the console and
 the worker each in its own container. Without Docker, the [release archive](https://github.com/jniltinho/go-webbackup/releases/latest)
-holds one binary: see [Install the binary](docs/install-binary.md).
+holds one binary: [Install on Debian or Ubuntu](docs/install-debian.md) sets it up in `/opt/go-webbackup` with systemd services.
 
 ## 📸 Screenshots
 
@@ -93,6 +94,7 @@ What it does not do: physical backups, point-in-time recovery, or restore from t
 | | |
 |---|---|
 | [Install with Docker](docs/install-docker.md) | The image, the two Compose files, the first backup |
+| [Install on Debian or Ubuntu](docs/install-debian.md) | Step by step on a real machine: `/opt/go-webbackup` and two systemd services |
 | [Install the binary](docs/install-binary.md) | A Linux host with your own Redis; the command line |
 | [Deployment](docs/deployment.md) | Every configuration key, the data directory, backing up the console, upgrading |
 | [Standalone HTTPS](docs/standalone-https.md) · [Behind a reverse proxy](docs/reverse-proxy.md) | HTTPS from go-webbackup itself, or nginx / Caddy in front |

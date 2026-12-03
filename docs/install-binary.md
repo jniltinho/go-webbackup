@@ -3,7 +3,8 @@
 This guide runs go-webbackup from the release archive on a Linux host, without Docker: one binary started twice
 (`serve` for the console, `worker` for the queue), a Redis server you provide, and the dump tools and rclone you
 install. It covers what the host needs, the download, the configuration, starting the two processes, running them
-as services and the command line. With Docker all of this is one container: see
+as services and the command line. For Debian and Ubuntu there is a step-by-step how-to with
+systemd: [Install on Debian or Ubuntu](install-debian.md). With Docker all of this is one container: see
 [Install with Docker](install-docker.md).
 
 ![The release binary on a Linux host: serve and worker with the same configuration file, your Redis, one data directory, the database servers and the destinations outside](images/diagram-deploy-binary.png)
@@ -93,26 +94,13 @@ The log names the file, never the password. From here on it is the same as with 
 
 ## Running them as services
 
-The archive ships no service units. Run the two commands under the supervisor you use; with systemd, two units like
-this one (an example to adapt: the paths and the account are yours):
+The repository has two systemd units in [`deploy/systemd`](../deploy/systemd): `go-webbackup.service` (the console)
+and `go-webbackup-worker.service` (the worker, with a minute to stop). They expect the binary, `config.toml` and
+the data directory in `/opt/go-webbackup` and an account named `webbackup`;
+[Install on Debian or Ubuntu](install-debian.md) sets all of that up step by step. Elsewhere, adapt the paths.
 
-```ini
-[Unit]
-Description=go-webbackup console
-After=network-online.target redis-server.service
-
-[Service]
-User=webbackup
-ExecStart=/usr/local/bin/go-webbackup serve --config /etc/go-webbackup/config.toml
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-and the same with `worker` in place of `serve`, with `TimeoutStopSec=60`. Both processes stop on `SIGTERM`: the
-console finishes the requests in hand, and the worker stops the dump in progress and hands the run back to the
-queue, to resume at the next start.
+Both processes stop on `SIGTERM`: the console finishes the requests in hand, and the worker stops the dump in
+progress and hands the run back to the queue, to resume at the next start.
 
 ## The command line
 

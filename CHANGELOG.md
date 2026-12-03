@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- systemd units for the console and the worker (`deploy/systemd`) and a how-to for Debian and Ubuntu that installs
+  the release binary in `/opt/go-webbackup` with them ([docs/install-debian.md](docs/install-debian.md)).
+
 ### Changed
 - The Compose files keep the data in directories beside the file (`./data`, and `./redis` in
   `docker-compose.services.yaml`) instead of named volumes; a one-shot `init` service gives `./data` to the

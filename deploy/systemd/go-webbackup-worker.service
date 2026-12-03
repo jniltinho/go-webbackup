@@ -1,0 +1,28 @@
+# go-webbackup: the queue worker and the scheduler. One per installation (docs/install-debian.md).
+[Unit]
+Description=go-webbackup worker
+Documentation=https://github.com/jniltinho/go-webbackup
+After=network-online.target redis-server.service go-webbackup.service
+Wants=network-online.target redis-server.service
+
+[Service]
+User=webbackup
+Group=webbackup
+WorkingDirectory=/opt/go-webbackup
+Environment=HOME=/opt/go-webbackup/data
+ExecStart=/opt/go-webbackup/go-webbackup worker --config /opt/go-webbackup/config.toml
+Restart=on-failure
+RestartSec=5
+# the worker stops its dump and hands the run back to the queue
+TimeoutStopSec=60
+
+# the service writes only inside its data directory; a local-directory destination elsewhere must be added here
+# (systemctl edit go-webbackup-worker, and the same in go-webbackup.service for downloads through the console)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/go-webbackup/data
+
+[Install]
+WantedBy=multi-user.target

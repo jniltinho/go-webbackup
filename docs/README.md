@@ -19,6 +19,7 @@ for the console), published as release archives and as an all-in-one Docker imag
 | I want to… | Read |
 |---|---|
 | **Try it in one container** | [Install with Docker](install-docker.md) |
+| Install on a Debian or Ubuntu machine, as systemd services in `/opt/go-webbackup` | [Install on Debian or Ubuntu](install-debian.md) |
 | Run the release binary on a Linux host, with my own Redis | [Install the binary](install-binary.md) |
 | Set the configuration keys, know what is in the data directory, back up the console itself, upgrade | [Deployment](deployment.md) |
 | Serve HTTPS from go-webbackup itself, self-signed or with my certificate | [Standalone HTTPS](standalone-https.md) |
