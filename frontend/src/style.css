@@ -1,0 +1,938 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import './themes/contract.css';
+@import './themes/steel.css';
+@import './themes/graphite.css';
+@import './themes/tape.css';
+@import './themes/high-contrast.css';
+@import './themes/windows-xp.css';
+
+/* Every size below is in rem: the three steps make one layout fit Full HD, QHD and an unscaled 4K screen
+ * (137 rem wide at 1920, 160 rem at 2560 and at 3840: the 4K layout is the QHD one, one and a half times larger).
+ * A 4K screen with the system's 150–200 % scaling reports 1920–2560 px and lands in the first two. */
+html {
+  font-size: 14px;
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 16px;
+  }
+}
+@media (min-width: 3600px) {
+  html {
+    font-size: 24px;
+  }
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+/* The focus ring is always drawn, two pixels, in the theme's focus colour; on the dark bars it takes their text colour */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.on-bar :focus-visible {
+  outline-color: var(--color-on-header);
+}
+a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+::selection {
+  color: var(--color-on-nav-active);
+  background: var(--color-nav-active);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+  font-variant-numeric: tabular-nums;
+}
+.linkbtn {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.linkbtn:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* A page opens with its title (the amber marker of the console before it) and its actions or filters */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  min-height: 2.25rem;
+  margin-bottom: 1rem;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  color: var(--color-fg-strong);
+}
+.page-title::before {
+  content: '';
+  width: 0.3rem;
+  height: 1.3rem;
+  background: var(--color-header-bar);
+}
+
+/* Controls: square, one pixel lines */
+.btn,
+.btn-ghost,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--color-action);
+  border-radius: var(--radius);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.btn:hover:not(:disabled) {
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+}
+.btn-ghost {
+  background-color: var(--color-action-2);
+  color: var(--color-on-action-2);
+  border-color: var(--color-line-strong);
+}
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--color-action-2-hover);
+}
+.btn-danger {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+  border-color: var(--color-danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+.btn:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-icon:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled,
+.btn-ghost:disabled,
+.btn-danger:disabled,
+.btn-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-fg);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+.btn-icon:hover:not(:disabled) {
+  background: var(--color-row-hover);
+  border-color: var(--color-line-strong);
+  color: var(--color-fg-strong);
+}
+.btn-icon.danger:hover:not(:disabled) {
+  color: var(--color-err);
+  border-color: var(--color-err);
+}
+/* an icon button on the top bar: the pickers and the account actions are one cluster */
+.btn-bar {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-on-header-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+.btn-bar:hover,
+.btn-bar[aria-expanded='true'] {
+  color: var(--color-on-header);
+  background: color-mix(in srgb, var(--color-on-header) 16%, transparent);
+}
+/* the account button on the top bar: who is signed in; it opens what belongs to the account */
+.btn-user {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.5rem;
+  padding: 0 0.5rem 0 0.6rem;
+  border-radius: var(--radius);
+  color: var(--color-on-header);
+  text-align: left;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.btn-user:hover,
+.btn-user[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--color-on-header) 16%, transparent);
+}
+.btn-icon[aria-expanded='true'] {
+  background: var(--color-row-hover);
+  border-color: var(--color-line-strong);
+}
+/* a turning icon while a request is in flight */
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inp {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.6rem;
+  background: var(--color-field);
+  color: var(--color-fg);
+  border: 1px solid var(--color-field-line);
+  border-radius: var(--radius);
+  transition: border-color 0.12s ease;
+}
+.inp::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+.inp:hover:not(:disabled, :focus) {
+  border-color: var(--color-fg-muted);
+}
+.inp:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+  border-color: var(--color-focus);
+}
+.inp:disabled {
+  background: var(--color-surface-2);
+  color: var(--color-fg-muted);
+  cursor: not-allowed;
+}
+textarea.inp {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+/* A select is drawn by the console, closed and open: the same box as an input with a marker in the text colour,
+ * and (where the browser can, appearance: base-select) a list in the theme instead of the system's */
+select.inp {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-fg) 50%), linear-gradient(135deg, var(--color-fg) 50%, transparent 50%);
+  background-position:
+    right 1rem center,
+    right 0.65rem center;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+select.inp option {
+  color: var(--color-fg);
+  background: var(--color-field);
+}
+@supports (appearance: base-select) {
+  select.inp,
+  select.inp::picker(select) {
+    appearance: base-select;
+  }
+  select.inp {
+    display: flex;
+    align-items: center;
+  }
+  /* a base select is as wide as its chosen text, not as its longest option: keep the filters from jumping */
+  select.inp.w-auto {
+    display: inline-flex;
+    min-width: 9.5rem;
+  }
+  select.inp::picker-icon {
+    display: none;
+  }
+  select.inp::picker(select) {
+    margin: 3px 0;
+    padding: 0.25rem 0;
+    color: var(--color-fg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+  }
+  select.inp option {
+    gap: 0.55rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 1rem 0.3rem 0.65rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  select.inp option::checkmark {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--color-fg-strong);
+  }
+  select.inp option:checked {
+    font-weight: 600;
+    color: var(--color-fg-strong);
+  }
+  select.inp option:hover,
+  select.inp option:focus-visible {
+    background: var(--color-row-hover);
+  }
+  select.inp option:focus-visible {
+    outline-offset: -2px;
+  }
+  select.inp option:disabled {
+    color: var(--color-fg-muted);
+    cursor: not-allowed;
+  }
+}
+
+/* Changing page (App.vue): the old one fades out, the new one fades in rising a little */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(0.4rem);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+/* The menu of a MenuButton: a popover under its button (MenuButton.vue places it) */
+.menu {
+  position: fixed;
+  inset: auto;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+}
+/* two groups of choices in one menu are told apart by a line and by their names */
+.menu [role='group'] + [role='group'] {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-line);
+}
+.menu-head {
+  padding: 0.35rem 0.9rem 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-fg-muted);
+}
+.menu:popover-open {
+  animation: fade-in 0.12s ease-out;
+}
+.menu [role^='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0 1.1rem 0 0.7rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu [role^='menuitem']:hover,
+.menu [role^='menuitem']:focus-visible {
+  background: var(--color-row-hover);
+}
+.menu [role^='menuitem']:focus-visible {
+  outline-offset: -2px;
+}
+.menu [aria-checked='true'] {
+  font-weight: 600;
+  color: var(--color-fg-strong);
+}
+.menu [aria-checked='false'] .tick {
+  visibility: hidden;
+}
+/* a theme in three of its own colours: bar, surface, marker (each theme file answers to .swatch[data-theme]) */
+.swatch {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.1rem;
+  background: linear-gradient(90deg, var(--color-header) 50%, var(--color-surface) 50%);
+  border: 1px solid var(--color-line-strong);
+  border-bottom: 0.25rem solid var(--color-header-bar);
+}
+
+.lbl {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg);
+}
+.hint,
+.ferr {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--color-fg-muted);
+}
+.ferr {
+  font-weight: 600;
+  color: var(--color-err);
+}
+/* a field the server refused: its line says so too, not only the message under it */
+.field.bad .inp {
+  border-color: var(--color-err);
+  box-shadow: inset 0 0 0 1px var(--color-err);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  cursor: pointer;
+}
+.check input,
+input[type='radio'],
+input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+.section {
+  margin: 1.4rem 0 0.8rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-fg-muted);
+}
+/* a name picked into a list, with its remove button */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding-left: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}
+.chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+}
+.chip button:hover {
+  color: var(--color-err);
+}
+
+/* Tables: a framed grid, like the job list of a backup console */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+.tbl th {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.tbl td {
+  height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+.tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+.tbl th.num,
+.tbl td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* a column of text after a column of numbers keeps its distance */
+.tbl .num + :not(.num) {
+  padding-left: 2rem;
+}
+.tbl tbody tr:nth-child(even) {
+  background: var(--color-row-alt);
+}
+.tbl tbody tr:hover {
+  background: var(--color-row-hover);
+}
+/* a row that opens something: the marker shows on hover and on keyboard focus */
+.tbl tbody tr[tabindex] {
+  cursor: pointer;
+}
+.tbl tbody tr[tabindex]:hover td:first-child,
+.tbl tbody tr[tabindex]:focus-visible td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-header-bar);
+}
+.tbl tbody tr:focus-visible {
+  outline-offset: -2px;
+  background: var(--color-row-hover);
+}
+.tbl .empty {
+  height: auto;
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  color: var(--color-fg-muted);
+}
+.tbl .acts {
+  display: flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+/* A badge always says its status in words; the square before it is the status lamp of the console */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--color-fg-muted);
+}
+.badge.ok,
+.badge.err,
+.badge.warn,
+.badge.info {
+  padding-left: 0.4rem;
+}
+.badge.ok::before,
+.badge.err::before,
+.badge.warn::before,
+.badge.info::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  background: currentColor;
+}
+/* a status: every one the same width and with its lamp, so a column of them is one straight block and the words
+   begin under each other; the lamp of a status without a tone (queued, cancelled, deleted) is hollow.
+   7.6rem holds the longest word in both languages ("em execução"). */
+.badge.status {
+  min-width: 7.6rem;
+  padding-left: 0.4rem;
+}
+.badge.status:not(.ok, .err, .warn, .info)::before {
+  content: '';
+  box-sizing: border-box;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid currentColor;
+}
+.badge.live::before {
+  animation: lamp 1.2s steps(2, jump-none) infinite;
+}
+@keyframes lamp {
+  to {
+    opacity: 0.25;
+  }
+}
+.badge.ok {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+.badge.err {
+  color: var(--color-err);
+  background: var(--color-err-soft);
+}
+.badge.warn {
+  color: var(--color-warn);
+  background: var(--color-warn-soft);
+}
+.badge.info {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+/* the corners of the bar inside a framed box follow the frame's */
+.card > .card-head:first-child,
+.pnl-head {
+  border-radius: max(0px, calc(var(--radius) - 1px)) max(0px, calc(var(--radius) - 1px)) 0 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-fg-muted);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-line);
+}
+/* label and value pairs of a card or a dialog */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 1.5rem;
+}
+.facts dt {
+  color: var(--color-fg-muted);
+}
+.note {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-info);
+  border-radius: var(--radius);
+  background: var(--color-info-soft);
+  color: var(--color-fg);
+  font-size: 0.93rem;
+}
+.note.err {
+  border-left-color: var(--color-err);
+  background: var(--color-err-soft);
+}
+.note.warn {
+  border-left-color: var(--color-warn);
+  background: var(--color-warn-soft);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.tab {
+  min-height: 2.4rem;
+  padding: 0.3rem 1.1rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--color-fg-strong);
+}
+.tab[aria-selected='true'] {
+  color: var(--color-fg-strong);
+  background: var(--color-surface);
+  border-color: var(--color-line-strong);
+  box-shadow:
+    inset 0 3px 0 var(--color-header-bar),
+    0 1px 0 var(--color-surface);
+}
+
+/* Dialogs: every form is a modal, 5 % of the window below its top edge */
+dialog.pnl {
+  margin: 5vh auto auto;
+  padding: 0;
+  max-height: 90vh;
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-top: 3px solid var(--color-header-bar);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0.25rem 0.75rem rgba(0, 0, 0, 0.18),
+    0 1.5rem 4rem rgba(0, 0, 0, 0.38);
+}
+dialog.pnl[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pnl-in 0.16s ease-out;
+}
+dialog.pnl.closing {
+  animation: pnl-out 0.15s ease-in forwards;
+}
+dialog.pnl::backdrop {
+  background: var(--color-backdrop);
+}
+dialog.pnl[open]::backdrop {
+  animation: fade-in 0.16s ease-out;
+}
+dialog.pnl > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pnl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.5rem 0.4rem 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-on-header);
+  background: var(--color-header);
+}
+.pnl-x {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--color-on-header-muted);
+  cursor: pointer;
+}
+.pnl-x:hover {
+  color: var(--color-on-header);
+  background: color-mix(in srgb, var(--color-on-header) 16%, transparent);
+}
+.pnl-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.2rem 1.1rem;
+  overflow-y: auto;
+}
+.pnl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  padding: 0.75rem 1.1rem;
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-line);
+}
+@keyframes pnl-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes pnl-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Toasts: top right, above any dialog (the stack is a popover in the top layer) */
+#toasts {
+  position: fixed;
+  inset: 1rem 1rem auto auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.toast {
+  width: 24rem;
+  max-width: 90vw;
+  margin-bottom: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-left: 4px solid var(--color-ok);
+  border-radius: var(--radius);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(110%);
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+.toast.err {
+  border-left-color: var(--color-err);
+}
+.toast.warn {
+  border-left-color: var(--color-warn);
+}
+.toastHead {
+  font-weight: 600;
+  color: var(--color-fg-strong);
+}
+.toastBody {
+  overflow-wrap: anywhere;
+}
+
+/* The volume style (themes.js: surface). Flat, above, is solid fills and one-pixel lines; volume gives depth to what
+ * is raised or sunk, with three roles of the theme: the lit edge, the shadowed edge and the shade at the foot of a
+ * gradient. A gradient only ever darkens towards its foot, and themes.test.js checks the text on it still reads
+ * under the whole shade. */
+[data-surface='volume'] {
+  --raised: inset 1px 1px 0 var(--color-edge-light), inset -1px -1px 0 var(--color-edge-dark);
+  --sunk: inset 1px 1px 0 var(--color-edge-dark), inset -1px -1px 0 var(--color-edge-light);
+  --foot: linear-gradient(180deg, transparent 0%, var(--color-shade) 100%);
+  --drop: 0 0.1rem 0.3rem var(--color-edge-dark);
+}
+[data-surface='volume'] body {
+  background: var(--paint-page);
+}
+[data-surface='volume'] :is(.btn, .btn-ghost, .btn-danger, .btn-icon) {
+  background-image: var(--foot);
+  box-shadow: var(--raised);
+}
+[data-surface='volume'] :is(.btn, .btn-ghost, .btn-danger, .btn-icon):active:not(:disabled) {
+  background-image: linear-gradient(0deg, transparent 0%, var(--color-shade) 100%);
+  box-shadow: var(--sunk);
+  transform: none;
+}
+[data-surface='volume'] :is(.shell-head, .pnl-head, .plate) {
+  background-image: var(--foot);
+  box-shadow: inset 0 1px 0 var(--color-edge-light);
+}
+[data-surface='volume'] .shell-nav {
+  background-image: var(--foot);
+  box-shadow: inset -1px 0 0 var(--color-edge-dark);
+}
+[data-surface='volume'] :is(.tbl th, .card-head, .pnl-foot) {
+  background-image: var(--foot);
+}
+[data-surface='volume'] :is(.tbl th, .card-head) {
+  box-shadow: inset 0 1px 0 var(--color-edge-light);
+}
+[data-surface='volume'] :is(.card, .tbl) {
+  box-shadow: var(--drop);
+}
+[data-surface='volume'] :is(.inp, .chip) {
+  box-shadow:
+    inset 1px 1px 0 var(--color-edge-dark),
+    inset 0 0.2rem 0.3rem -0.15rem var(--color-shade);
+}
+[data-surface='volume'] .field.bad .inp {
+  box-shadow:
+    inset 0 0 0 1px var(--color-err),
+    inset 0 0.2rem 0.3rem -0.15rem var(--color-shade);
+}
+[data-surface='volume'] .badge {
+  box-shadow: inset 0 1px 0 var(--color-edge-light);
+}
+[data-surface='volume'] dialog.pnl {
+  box-shadow:
+    inset 0 0 0 1px var(--color-edge-light),
+    0 0.25rem 0.75rem rgba(0, 0, 0, 0.25),
+    0 2rem 5rem rgba(0, 0, 0, 0.5);
+}
+/* (a pseudo-element cannot go inside :is(), so the list of a select has its own selector) */
+[data-surface='volume'] :is(.toast, .menu),
+[data-surface='volume'] select.inp::picker(select) {
+  box-shadow:
+    inset 1px 1px 0 var(--color-edge-light),
+    inset -1px -1px 0 var(--color-edge-dark),
+    0 0.75rem 2rem rgba(0, 0, 0, 0.4);
+}
+
+/* Windows high-contrast mode drops backgrounds and shadows: the markers that were shadows become lines */
+@media (forced-colors: active) {
+  .field.bad .inp,
+  .tab[aria-selected='true'] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

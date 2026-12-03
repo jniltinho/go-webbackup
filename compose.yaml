@@ -1,0 +1,19 @@
+# go-webbackup with its data in a named volume. Start: docker compose up -d --build   →   http://localhost:8080
+services:
+  webbackup:
+    build: .
+    image: go-webbackup:latest
+    container_name: go-webbackup
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      GO_WEBBACKUP_TIMEZONE: America/Sao_Paulo
+      # off | self-signed | cert (then also GO_WEBBACKUP_TLS_CERT_FILE and GO_WEBBACKUP_TLS_KEY_FILE)
+      GO_WEBBACKUP_TLS_MODE: "off"
+      # first start only; without it a password is generated into /data/admin-password.txt
+      GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
+    volumes:
+      - webbackup-data:/data
+volumes:
+  webbackup-data:

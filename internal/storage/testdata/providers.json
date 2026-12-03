@@ -1,0 +1,293 @@
+[
+ {
+  "Name": "sftp",
+  "Description": "SSH/SFTP",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "host",
+    "Help": "SSH host to connect to.\n\nE.g. \"example.com\".",
+    "Required": true,
+    "Type": "string",
+    "DefaultStr": "",
+    "Sensitive": true
+   },
+   {
+    "Name": "user",
+    "Help": "SSH username.",
+    "Type": "string",
+    "DefaultStr": "$USER",
+    "Sensitive": true
+   },
+   {
+    "Name": "port",
+    "Help": "SSH port number.",
+    "Type": "int",
+    "DefaultStr": "22"
+   },
+   {
+    "Name": "pass",
+    "Help": "SSH password, leave blank to use ssh-agent.",
+    "IsPassword": true,
+    "Type": "string"
+   },
+   {
+    "Name": "key_use_agent",
+    "Help": "When set forces the usage of the ssh-agent.",
+    "Type": "bool",
+    "DefaultStr": "false"
+   },
+   {
+    "Name": "ssh",
+    "Help": "Path and arguments to external ssh binary.",
+    "Advanced": true,
+    "Type": "SpaceSepList"
+   },
+   {
+    "Name": "md5sum_command",
+    "Help": "The command used to read md5 hashes.",
+    "Advanced": true,
+    "Type": "string"
+   },
+   {
+    "Name": "known_hosts_file",
+    "Help": "Optional path to known_hosts file.",
+    "Advanced": true,
+    "Type": "string"
+   },
+   {
+    "Name": "internal_opt",
+    "Help": "Not for users.",
+    "Hide": 3,
+    "Type": "string"
+   },
+   {
+    "Name": "cli_hidden",
+    "Help": "Hidden from the command line only.",
+    "Hide": 2,
+    "Advanced": true,
+    "Type": "string"
+   },
+   {
+    "Name": "ask_password",
+    "Help": "Allow asking for SFTP password when needed.",
+    "Type": "bool",
+    "DefaultStr": "false"
+   },
+   {
+    "Name": "key_file",
+    "Help": "Path to PEM-encoded private key file.",
+    "Type": "string"
+   },
+   {
+    "Name": "key_file_pass",
+    "Help": "The passphrase to decrypt the PEM-encoded private key file.",
+    "IsPassword": true,
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "drive",
+  "Description": "Google Drive",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "root_folder_id",
+    "Help": "ID of the root folder.",
+    "Sensitive": true,
+    "Advanced": true,
+    "Type": "string"
+   },
+   {
+    "Name": "client_id",
+    "Help": "Google Application Client Id",
+    "Type": "string"
+   },
+   {
+    "Name": "client_secret",
+    "Help": "OAuth Client Secret.",
+    "Sensitive": true,
+    "Type": "string"
+   },
+   {
+    "Name": "scope",
+    "Help": "Comma separated list of scopes.",
+    "Type": "string",
+    "Examples": [
+     {
+      "Value": "drive",
+      "Help": "Full access all files."
+     },
+     {
+      "Value": "drive.file",
+      "Help": "Access to files created by rclone only."
+     }
+    ]
+   },
+   {
+    "Name": "token",
+    "Help": "OAuth Access Token as a JSON blob.",
+    "Advanced": true,
+    "Sensitive": true,
+    "Type": "string"
+   },
+   {
+    "Name": "token_url",
+    "Help": "Token server url.",
+    "Advanced": true,
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "koofr",
+  "Description": "Koofr, Digi Storage and other Koofr-compatible storage providers",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "provider",
+    "Help": "Choose your storage provider.",
+    "Exclusive": true,
+    "Type": "string",
+    "Examples": [
+     {
+      "Value": "koofr",
+      "Help": "Koofr"
+     },
+     {
+      "Value": "other",
+      "Help": "Any other Koofr API compatible storage service"
+     }
+    ]
+   },
+   {
+    "Name": "mountid",
+    "Help": "Mount ID.",
+    "Provider": "koofr",
+    "Type": "string",
+    "Examples": [
+     {
+      "Value": "a",
+      "Help": "A"
+     }
+    ]
+   },
+   {
+    "Name": "mountid",
+    "Help": "Mount ID.",
+    "Provider": "other",
+    "Type": "string",
+    "Examples": [
+     {
+      "Value": "a",
+      "Help": "A"
+     },
+     {
+      "Value": "b",
+      "Help": "B"
+     }
+    ]
+   },
+   {
+    "Name": "endpoint",
+    "Help": "The Koofr API endpoint to use.",
+    "Provider": "other",
+    "Required": true,
+    "Type": "string"
+   },
+   {
+    "Name": "user",
+    "Help": "Your user name.",
+    "Required": true,
+    "Type": "string"
+   },
+   {
+    "Name": "password",
+    "Help": "Your password for rclone.",
+    "Provider": "koofr",
+    "Required": true,
+    "Type": "string"
+   },
+   {
+    "Name": "password",
+    "Help": "Your password for rclone (other).",
+    "Provider": "other",
+    "IsPassword": true,
+    "Required": true,
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "crypt",
+  "Description": "Encrypt/Decrypt a remote",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "remote",
+    "Help": "Remote to encrypt/decrypt.",
+    "Required": true,
+    "Type": "string"
+   },
+   {
+    "Name": "password",
+    "IsPassword": true,
+    "Required": true,
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "union",
+  "Description": "Union merges the contents of several upstream fs",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "upstreams",
+    "Required": true,
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "local",
+  "Description": "Local Disk",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "nounc",
+    "Advanced": true,
+    "Type": "bool"
+   }
+  ]
+ },
+ {
+  "Name": "memory",
+  "Description": "In memory object storage system.",
+  "Hide": false,
+  "Options": []
+ },
+ {
+  "Name": "s3",
+  "Description": "Amazon S3 Compliant Storage Providers",
+  "Hide": false,
+  "Options": [
+   {
+    "Name": "provider",
+    "Type": "string"
+   }
+  ]
+ },
+ {
+  "Name": "tardigrade",
+  "Description": "Storj Decentralized Cloud Storage",
+  "Hide": true,
+  "Options": [
+   {
+    "Name": "access_grant",
+    "Type": "string"
+   }
+  ]
+ }
+]

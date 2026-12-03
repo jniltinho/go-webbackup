@@ -1,0 +1,61 @@
+/* The contract: every colour the console uses is one of the --color-* roles; the typefaces are --font-*; and
+ * --paint-page is the wallpaper of the sign-in screen in the volume style (no text is drawn on it); --radius is
+ * the corner of everything that has one (0: the console is square, a theme may round it a little).
+ * The last three colours are what the volume style (style.css, [data-surface='volume']) builds its depth with:
+ * edge-light and edge-dark are the lit and the shadowed edge of a raised thing, shade is what darkens the foot of
+ * a gradient — and the tested text must still read on its fill under the whole shade.
+ * A theme is one file that gives each of them a value under :root[data-theme='<id>'] (themes.test.js checks it sets
+ * all of them and nothing else, and that its text keeps a 7:1 contrast). The values here are the fallback (Steel)
+ * and what makes Tailwind generate bg-page, text-fg, border-line… */
+@theme {
+  --color-*: initial;
+  --color-page: #e9ecf0;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-row-alt: #f7f8fa;
+  --color-row-hover: #e9f0f9;
+  --color-line: #c5cbd4;
+  --color-line-strong: #76808f;
+  --color-fg: #1f262e;
+  --color-fg-strong: #0b0f14;
+  --color-fg-muted: #3c4551;
+  --color-link: #0f4487;
+  --color-field: #ffffff;
+  --color-field-line: #76808f;
+  --color-focus: #1a6fd4;
+  --color-action: #1c5596;
+  --color-action-hover: #154274;
+  --color-on-action: #ffffff;
+  --color-action-2: #e6e9ee;
+  --color-action-2-hover: #d5dae2;
+  --color-on-action-2: #1f262e;
+  --color-danger: #a5221a;
+  --color-danger-hover: #861a13;
+  --color-on-danger: #ffffff;
+  --color-header: #1a2330;
+  --color-on-header: #f2f4f7;
+  --color-on-header-muted: #b4bdca;
+  --color-header-bar: #e8a200;
+  --color-nav: #232e3d;
+  --color-on-nav: #cbd3de;
+  --color-nav-active: #36465b;
+  --color-on-nav-active: #ffffff;
+  --color-ok: #0d5527;
+  --color-err: #931912;
+  --color-warn: #6b4500;
+  --color-info: #0f4487;
+  --color-ok-soft: #dcf1e3;
+  --color-err-soft: #fae0de;
+  --color-warn-soft: #fbeccb;
+  --color-info-soft: #dce8f7;
+  --color-backdrop: rgba(13, 17, 23, 0.55);
+  --color-edge-light: rgba(255, 255, 255, 0.6);
+  --color-edge-dark: rgba(13, 17, 23, 0.3);
+  --color-shade: rgba(13, 17, 23, 0.1);
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+}
+:root {
+  --radius: 0;
+  --paint-page: var(--color-page);
+}

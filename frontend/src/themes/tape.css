@@ -1,0 +1,53 @@
+/* Tape (dark): the green of a tape library's status lamps.
+ * Only roles of the contract in contract.css; text pairs keep 7:1 (themes.test.js), also under the
+ * shade of the volume style. */
+:root[data-theme='tape'],
+.swatch[data-theme='tape'] {
+  --color-page: #0d1411;
+  --color-surface: #141d19;
+  --color-surface-2: #1b2621;
+  --color-row-alt: #17211c;
+  --color-row-hover: #1e2a24;
+  --color-line: #2c3d35;
+  --color-line-strong: #5f7d6e;
+  --color-fg: #cddad2;
+  --color-fg-strong: #f1f7f3;
+  --color-fg-muted: #a6b8ad;
+  --color-link: #6fd3a0;
+  --color-field: #0d1411;
+  --color-field-line: #5f7d6e;
+  --color-focus: #6fd3a0;
+  --color-action: #88ddb3;
+  --color-action-hover: #a9e8c9;
+  --color-on-action: #04150c;
+  --color-action-2: #22302a;
+  --color-action-2-hover: #2c3d35;
+  --color-on-action-2: #cddad2;
+  --color-danger: #ffb3ab;
+  --color-danger-hover: #ffcbc5;
+  --color-on-danger: #1f0403;
+  --color-header: #090f0c;
+  --color-on-header: #e3ede7;
+  --color-on-header-muted: #a6b8ad;
+  --color-header-bar: #6fd3a0;
+  --color-nav: #101915;
+  --color-on-nav: #adbeb3;
+  --color-nav-active: #223029;
+  --color-on-nav-active: #ffffff;
+  --color-ok: #6fd3a0;
+  --color-err: #ff9a90;
+  --color-warn: #f0c060;
+  --color-info: #86cbec;
+  --color-ok-soft: #143326;
+  --color-err-soft: #391a17;
+  --color-warn-soft: #382d11;
+  --color-info-soft: #142f3c;
+  --color-backdrop: rgba(0, 0, 0, 0.65);
+  --color-edge-light: rgba(255, 255, 255, 0.1);
+  --color-edge-dark: rgba(0, 0, 0, 0.55);
+  --color-shade: rgba(0, 0, 0, 0.2);
+  --radius: 0;
+  --paint-page: var(--color-page);
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+}

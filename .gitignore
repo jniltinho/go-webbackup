@@ -1,0 +1,20 @@
+# reference script with real credentials: never in the repository
+base/
+
+# local configuration, data and secrets
+config.toml
+data/
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+admin-password.txt
+.env
+
+# build output
+bin/
+dist/
+web/dist/*
+!web/dist/.gitkeep
+node_modules/

@@ -1,0 +1,51 @@
+# go-webbackup configuration. Every key is optional; the values below are the defaults.
+# Each key can also come from the environment as GO_WEBBACKUP_<KEY>, which wins over this file:
+#   GO_WEBBACKUP_ADDR=0.0.0.0:8080   GO_WEBBACKUP_TLS_MODE=self-signed
+# Start with:  go-webbackup serve --config config.toml   (and the same for "worker")
+
+# address the console listens on
+addr = "127.0.0.1:8080"
+
+# where the SQLite database (WAL), the secret key, the generated certificate and temporary files live
+data_dir = "data"
+
+# Redis used by the job queue (Asynq)
+redis_addr = "127.0.0.1:6379"
+redis_password = ""
+
+# key that encrypts stored passwords and keys; empty means <data_dir>/webbackup.key (created on first start).
+# Losing it loses every stored credential: back it up with the database.
+secret_key_file = ""
+
+# time zone of the schedules and of the dates in file names, e.g. "America/Sao_Paulo"; "Local" follows the system
+timezone = "Local"
+
+# a session ends after this many hours without use
+session_hours = 12
+
+# runs executed at the same time by one worker
+worker_concurrency = 2
+
+# a run that lasts longer is stopped and marked failed
+run_timeout_hours = 24
+
+# audit and system log entries older than this are removed
+log_retention_days = 180
+
+# part size of an S3 upload; one file can be at most 10 000 parts (625 GiB at 64, 1.2 TiB at 128)
+s3_chunk_mb = 64
+
+# password of the first administrator (first start only). Empty: one is generated into <data_dir>/admin-password.txt
+admin_password = ""
+
+# HTTPS for the console: "off" (plain HTTP, e.g. behind a reverse proxy), "self-signed" (a certificate is
+# generated once and kept in data_dir) or "cert" (a certificate issued for the console's name, below)
+tls_mode = "off"
+tls_cert_file = ""
+tls_key_file = ""
+# extra names or addresses for the self-signed certificate, comma separated: "backup.example.lan,10.0.0.5"
+tls_hosts = ""
+
+# mark the session cookie Secure when a reverse proxy terminates HTTPS in front of the console
+# (it always is when tls_mode is not "off")
+secure_cookie = false

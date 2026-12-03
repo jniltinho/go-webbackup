@@ -1,0 +1,53 @@
+/* Graphite (dark): neutral dark panels, light blue actions, amber marker.
+ * Only roles of the contract in contract.css; text pairs keep 7:1 (themes.test.js), also under the
+ * shade of the volume style. */
+:root[data-theme='graphite'],
+.swatch[data-theme='graphite'] {
+  --color-page: #121417;
+  --color-surface: #1b1e22;
+  --color-surface-2: #22262b;
+  --color-row-alt: #1f2227;
+  --color-row-hover: #252a31;
+  --color-line: #353b43;
+  --color-line-strong: #6f7987;
+  --color-fg: #d6dae0;
+  --color-fg-strong: #ffffff;
+  --color-fg-muted: #b0b8c2;
+  --color-link: #8cbcf5;
+  --color-field: #121417;
+  --color-field-line: #6f7987;
+  --color-focus: #8cbcf5;
+  --color-action: #a8ccf7;
+  --color-action-hover: #c3ddfa;
+  --color-on-action: #04101f;
+  --color-action-2: #2a2f36;
+  --color-action-2-hover: #363c45;
+  --color-on-action-2: #d6dae0;
+  --color-danger: #ffb3ab;
+  --color-danger-hover: #ffcbc5;
+  --color-on-danger: #1f0403;
+  --color-header: #0c0e10;
+  --color-on-header: #e6e9ed;
+  --color-on-header-muted: #b0b8c2;
+  --color-header-bar: #f0a800;
+  --color-nav: #16191c;
+  --color-on-nav: #b4bcc7;
+  --color-nav-active: #2a2f37;
+  --color-on-nav-active: #ffffff;
+  --color-ok: #62d48b;
+  --color-err: #ff9a90;
+  --color-warn: #f2b84b;
+  --color-info: #8cbcf5;
+  --color-ok-soft: #15321f;
+  --color-err-soft: #381a17;
+  --color-warn-soft: #3a2c10;
+  --color-info-soft: #17293f;
+  --color-backdrop: rgba(0, 0, 0, 0.65);
+  --color-edge-light: rgba(255, 255, 255, 0.12);
+  --color-edge-dark: rgba(0, 0, 0, 0.55);
+  --color-shade: rgba(0, 0, 0, 0.2);
+  --radius: 0;
+  --paint-page: var(--color-page);
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+}
