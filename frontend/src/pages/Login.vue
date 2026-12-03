@@ -3,7 +3,7 @@
 // the window below its top. Everything written sits inside the panel, so a theme may paint any wallpaper behind it.
 import { nextTick, onMounted, ref } from 'vue'
 import { CircleAlert, DatabaseBackup, Languages, LoaderCircle, LogIn, Palette } from 'lucide-vue-next'
-import { api, session } from '../api'
+import { api, brand, loadBrand, session } from '../api'
 import { lang, languages, setLang, t } from '../i18n'
 import { setSurface, setTheme, surface, theme, themes } from '../themes'
 import { version } from '../util'
@@ -29,15 +29,8 @@ async function signIn() {
   }
 }
 
-// what the server says about itself before anyone signs in (it answers 503 with the same fields when unhealthy)
-const health = ref(null)
-onMounted(async () => {
-  try {
-    health.value = await (await fetch('/api/health')).json()
-  } catch {
-    // no answer: the page shows no version and the sign-in itself will tell
-  }
-})
+// the server's name and health may have changed since the page was opened (a sign-out leads here too)
+onMounted(loadBrand)
 
 // the shelf of the plate: 48 slots, the stored ones lit and the newest in the marker colour (an ornament, not data)
 const slots = 48
@@ -50,10 +43,13 @@ const stored = (n) => n <= 29 && ![7, 16, 22].includes(n)
       <section class="plate on-bar">
         <div class="flex items-center gap-3.5">
           <span class="mark"><DatabaseBackup size="1.71rem" aria-hidden="true" /></span>
-          <h1 class="text-[1.45rem] leading-none font-semibold tracking-[0.02em]">go-webbackup</h1>
+          <h1 class="text-[1.45rem] leading-none font-semibold tracking-[0.02em]">{{ brand.name }}</h1>
         </div>
-        <p class="mt-10 text-[1.9rem] leading-[1.12] font-semibold tracking-[-0.015em] min-[60rem]:whitespace-nowrap">
-          {{ t('Database backup console') }}
+        <p
+          class="mt-10 text-[1.9rem] leading-[1.12] font-semibold tracking-[-0.015em]"
+          :class="{ 'min-[60rem]:whitespace-nowrap': !brand.title }"
+        >
+          {{ brand.title || t('Database backup console') }}
         </p>
         <p class="mt-4 max-w-[27rem] text-[1.05rem] text-on-header-muted">
           {{ t('Backups of MySQL, MariaDB and PostgreSQL to S3, a local directory or any rclone remote.') }}
@@ -66,7 +62,7 @@ const stored = (n) => n <= 29 && ![7, 16, 22].includes(n)
       <form class="flex flex-col bg-surface" :aria-busy="busy" @submit.prevent="signIn">
         <div class="flex-1 space-y-4 px-9 pt-9 pb-8">
           <h2 class="mb-5 text-[1.4rem] font-semibold text-fg-strong">{{ t('Sign in') }}</h2>
-          <p v-if="health?.status === 'unhealthy'" class="note warn">{{ t('The server reports a problem. Signing in may fail.') }}</p>
+          <p v-if="brand.status === 'unhealthy'" class="note warn">{{ t('The server reports a problem. Signing in may fail.') }}</p>
           <p v-if="error" id="signin-error" class="note err flex items-start gap-2" role="alert">
             <CircleAlert size="1.21rem" class="mt-0.5 shrink-0 text-err" aria-hidden="true" />
             <span>{{ error }}</span>
@@ -130,8 +126,8 @@ const stored = (n) => n <= 29 && ![7, 16, 22].includes(n)
           >
             <Palette size="1.21rem" aria-hidden="true" />
           </MenuButton>
-          <span v-if="health?.version" class="mono ml-auto text-[0.86rem] text-fg-muted">
-            <span class="sr-only">{{ t('Version') }}</span> {{ version(health.version) }}
+          <span v-if="brand.version" class="mono ml-auto text-[0.86rem] text-fg-muted">
+            <span class="sr-only">{{ t('Version') }}</span> {{ version(brand.version) }}
           </span>
         </div>
       </form>
@@ -163,7 +159,8 @@ const stored = (n) => n <= 29 && ![7, 16, 22].includes(n)
   min-height: 31rem;
   padding: 2.5rem 2.75rem 2.25rem;
   color: var(--color-on-header);
-  background: var(--color-header);
+  /* the colour only: the volume style (style.css) lays its gradient over it */
+  background-color: var(--color-header);
 }
 .mark {
   display: inline-flex;

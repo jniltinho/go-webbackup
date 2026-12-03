@@ -55,7 +55,10 @@
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
 }
-:root {
-  --radius: 0;
-  --paint-page: var(--color-page);
+/* in Tailwind's theme layer, as the colours above are: under the themes, which come in with style.css (index.css) */
+@layer theme {
+  :root {
+    --radius: 0;
+    --paint-page: var(--color-page);
+  }
 }

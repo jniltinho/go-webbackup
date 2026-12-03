@@ -1,0 +1,57 @@
+/* Mac OS Dark (dark): the dark appearance as painel-golang draws it — graphite windows (#242424) on near black,
+ * the headerbar one tone above, light blues for links and actions, the blue selection, a soft dark wallpaper,
+ * gently rounded corners, the system typeface.
+ * Only roles of the contract in contract.css; text pairs keep 7:1 (themes.test.js), also under the
+ * shade of the volume style. */
+:root[data-theme='macos-dark'],
+.swatch[data-theme='macos-dark'] {
+  --color-page: #1e1e1e;
+  --color-surface: #242424;
+  --color-surface-2: #2c2c2c;
+  --color-row-alt: #202020;
+  --color-row-hover: #2c2c2e;
+  --color-line: #3d3d3f;
+  --color-line-strong: #808085;
+  --color-fg: #dedede;
+  --color-fg-strong: #fdfdfd;
+  --color-fg-muted: #bcbcbc;
+  --color-link: #8ab4f8;
+  --color-field: #1c1c1c;
+  --color-field-line: #808085;
+  --color-focus: #3395ff;
+  --color-action: #80beff;
+  --color-action-hover: #a3c4fa;
+  --color-on-action: #000000;
+  --color-action-2: #3a3a3c;
+  --color-action-2-hover: #48484a;
+  --color-on-action-2: #fdfdfd;
+  --color-danger: #9b1c1c;
+  --color-danger-hover: #8a1717;
+  --color-on-danger: #ffffff;
+  --color-header: #2a2a2c;
+  --color-on-header: #fdfdfd;
+  --color-on-header-muted: #b8b8b8;
+  --color-header-bar: #3395ff;
+  --color-nav: #262626;
+  --color-on-nav: #fdfdfd;
+  --color-nav-active: #084fc0;
+  --color-on-nav-active: #ffffff;
+  --color-ok: #93cd74;
+  --color-err: #ffa19d;
+  --color-warn: #ffd9a0;
+  --color-info: #8ab4f8;
+  --color-ok-soft: #16301a;
+  --color-err-soft: #3a1614;
+  --color-warn-soft: #3b2b08;
+  --color-info-soft: #10243a;
+  --color-backdrop: rgba(0, 0, 0, 0.55);
+  --color-edge-light: rgba(255, 255, 255, 0.1);
+  --color-edge-dark: rgba(0, 0, 0, 0.5);
+  --color-shade: rgba(0, 0, 0, 0.1);
+  --radius: 0.375rem;
+  --paint-page:
+    radial-gradient(circle at 18% 12%, #3b2f63 0, transparent 45%), radial-gradient(circle at 85% 18%, #16355c 0, transparent 45%),
+    radial-gradient(circle at 50% 105%, #0b2a52 0, transparent 60%), linear-gradient(160deg, #1b1b2f 0%, #101322 100%);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, 'IBM Plex Sans', Arial, sans-serif;
+  --font-mono: 'SF Mono', Menlo, Monaco, 'IBM Plex Mono', monospace;
+}

@@ -1,9 +1,9 @@
-import { createApp } from 'vue'
+import { createApp, watchEffect } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
-import './style.css'
+import './index.css'
 import './themes'
 import App from './App.vue'
-import { can, loaded, session } from './api'
+import { brand, can, loaded, session } from './api'
 import { t } from './i18n'
 
 // path, title, permission (the server's matrix, sent with the session), component
@@ -31,6 +31,7 @@ router.beforeEach(async (to) => {
   await loaded
   return !session.user || can(to.meta.perm) || '/'
 })
-router.afterEach((to) => (document.title = `${t(to.meta.title || '')} · go-webbackup`))
+// the tab's title follows the page, the language and the console's name
+watchEffect(() => (document.title = `${t(router.currentRoute.value.meta.title || '')} · ${brand.name}`))
 
 createApp(App).use(router).mount('#app')

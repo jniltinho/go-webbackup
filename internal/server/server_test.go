@@ -156,6 +156,8 @@ func TestPermissionMatrix(t *testing.T) {
 		"GET /api/events":                {"admin": true, "report": true},
 		"GET /api/users":                 {"admin": true},
 		"PUT /api/settings/smtp":         {"admin": true},
+		"GET /api/settings":              {"admin": true},
+		"PUT /api/settings":              {"admin": true},
 		"POST /api/auth/password":        {"admin": true, "operator": true, "read": true, "report": true},
 		"DELETE /api/backups/:id":        {"admin": true},
 		"POST /api/servers/:id/test":     {"admin": true, "operator": true},

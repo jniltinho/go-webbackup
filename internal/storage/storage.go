@@ -19,6 +19,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -53,6 +54,9 @@ var (
 	runsCommand = regexp.MustCompile(`command|program|^ssh$|^metadata_mapper$`)
 	// the same options given inline in a value: remote = :sftp,ssh='…':path
 	inlineCommand = regexp.MustCompile(`(?i)[,:]\s*(\w*command\w*|\w*program\w*|ssh|metadata_mapper)\s*=`)
+	// a section's name is a remote's name, by rclone's own rule. One that begins with ":" would be read as a
+	// backend made on the spot, its options — the program to run among them — written in the name itself
+	remoteName = regexp.MustCompile(`^[\w\p{L}\p{N}.+@][\w\p{L}\p{N} .+@-]*$`)
 )
 
 // ValidateRclone checks an rclone configuration: at least one section (the first is the remote used, the others
@@ -70,6 +74,12 @@ func ValidateRclone(conf string) error {
 		return errors.New("the first rclone section has no type")
 	}
 	for _, line := range strings.Split(conf, "\n") {
+		if l := strings.TrimSpace(line); strings.HasPrefix(l, "[") {
+			if name, closed := strings.CutSuffix(l[1:], "]"); !closed || !remoteName.MatchString(name) {
+				return errors.New("an rclone section name may hold only letters, digits, space and _ . + @ -")
+			}
+			continue
+		}
 		m := confKey.FindStringSubmatch(line)
 		if m == nil {
 			continue
@@ -168,10 +178,13 @@ func (d Dest) rclone(ctx context.Context, sub string, rels ...string) (cmd *exec
 func (d Dest) scrub(s string) string {
 	secrets := append([]string{d.SecretKey, d.AccessKey}, d.Secrets...)
 	if d.Kind == "rclone" {
-		secrets = append(secrets, tokenSecrets(d.config())...)
+		// the stored configuration and every one rclone left since: a token it replaced is still a secret
+		secrets = append(append(secrets, confSecrets(d.RcloneConfig)...), d.Keep.secrets()...)
 	}
+	// the longest first: a secret that begins with another must not be left with its tail showing
+	slices.SortFunc(secrets, func(a, b string) int { return len(b) - len(a) })
 	for _, v := range secrets {
-		if len(v) > 3 {
+		if v != "" {
 			s = strings.ReplaceAll(s, v, "***")
 		}
 	}
@@ -200,11 +213,21 @@ func (d Dest) fail(ctx context.Context, stderr string, err error) error {
 	if errors.Is(err, exec.ErrNotFound) {
 		return errors.New("rclone is not installed on this host")
 	}
+	// rclone's own exit status says the file (4) or its directory (3) is not there: its words do not, a name that
+	// does not resolve is "no such host"
+	var exit *exec.ExitError
+	absent := errors.As(err, &exit) && (exit.ExitCode() == 3 || exit.ExitCode() == 4)
 	if l := lastLines(d.scrub(stderr), 3); l != "" {
-		return errors.New(l)
+		err = errors.New(l)
+	}
+	if absent {
+		return absentError{err}
 	}
 	return err
 }
+
+// absentError is a failure of rclone that says the file, or the directory it would be in, is not there.
+type absentError struct{ error }
 
 var logPrefix = regexp.MustCompile(`(?m)^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d `)
 
@@ -371,8 +394,7 @@ func (d Dest) exists(ctx context.Context, rel string) (bool, error) {
 		if ctx.Err() != nil {
 			return false, ctx.Err()
 		}
-		msg := strings.ToLower(err.Error())
-		if strings.Contains(msg, "not found") || strings.Contains(msg, "no such") || strings.Contains(msg, "nosuchkey") {
+		if errors.As(err, &absentError{}) {
 			return false, nil
 		}
 		return false, err
@@ -382,17 +404,38 @@ func (d Dest) exists(ctx context.Context, rel string) (bool, error) {
 	return len(items) > 0, nil
 }
 
+// catReader reads the output of rclone cat; the end of that output is the end of the file only if rclone says so.
 type catReader struct {
-	io.ReadCloser
-	cmd  *exec.Cmd
-	done func()
+	out    io.ReadCloser
+	cmd    *exec.Cmd
+	done   func()
+	d      Dest
+	ctx    context.Context
+	stderr bytes.Buffer
+	ended  bool
 }
 
-func (c catReader) Close() error {
-	c.ReadCloser.Close()
-	_ = c.cmd.Process.Kill()
-	_ = c.cmd.Wait()
-	c.done()
+func (c *catReader) Read(p []byte) (int, error) {
+	n, err := c.out.Read(p)
+	if err == io.EOF && !c.ended {
+		c.ended = true
+		werr := c.cmd.Wait()
+		c.done() // before the error text is made, as in run
+		if werr != nil {
+			return n, c.d.fail(c.ctx, c.stderr.String(), werr)
+		}
+	}
+	return n, err
+}
+
+func (c *catReader) Close() error {
+	if !c.ended {
+		c.ended = true
+		c.out.Close()
+		_ = c.cmd.Process.Kill()
+		_ = c.cmd.Wait()
+		c.done()
+	}
 	return nil
 }
 
@@ -414,8 +457,9 @@ func (d Dest) Open(ctx context.Context, rel string) (io.ReadCloser, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, err := cmd.StdoutPipe()
-	if err != nil {
+	c := &catReader{cmd: cmd, done: done, d: d, ctx: ctx}
+	cmd.Stderr = &c.stderr
+	if c.out, err = cmd.StdoutPipe(); err != nil {
 		done()
 		return nil, err
 	}
@@ -423,7 +467,7 @@ func (d Dest) Open(ctx context.Context, rel string) (io.ReadCloser, error) {
 		done()
 		return nil, d.fail(ctx, "", err)
 	}
-	return catReader{out, cmd, done}, nil
+	return c, nil
 }
 
 // Delete removes rel; a file already gone is not an error.

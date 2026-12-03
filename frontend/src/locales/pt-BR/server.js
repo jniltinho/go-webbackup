@@ -55,6 +55,8 @@ export default {
   'the current password is wrong': 'a senha atual está errada',
   'the dump tool failed': 'a ferramenta de dump falhou',
   'the first rclone section has no type': 'a primeira seção do rclone não tem type',
+  'an rclone section name may hold only letters, digits, space and _ . + @ -':
+    'o nome de uma seção do rclone só pode ter letras, dígitos, espaço e _ . + @ -',
   'the mail server is not configured (Settings)': 'o servidor de e-mail não está configurado (Configurações)',
   'the password is longer than 72 characters': 'a senha tem mais de 72 caracteres',
   'the password needs at least 10 characters': 'a senha precisa de pelo menos 10 caracteres',
@@ -104,4 +106,9 @@ export default {
   'must not begin with a quote': 'não pode começar com aspas',
   'the destination is being changed by a running operation: try again':
     'o destino está sendo alterado por uma operação em andamento: tente de novo',
+  'at most 40 characters': 'no máximo 40 caracteres',
+  'at most 80 characters': 'no máximo 80 caracteres',
+  '1 to 720': 'de 1 a 720',
+  '0 to 3650': 'de 0 a 3650',
+  '5 to 5120': 'de 5 a 5120',
 }

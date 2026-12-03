@@ -163,7 +163,7 @@ func (s *Service) Events(f EventFilter) ([]model.Event, int64) {
 
 // PruneEvents removes entries older than the configured retention.
 func (s *Service) PruneEvents() {
-	if d := s.Cfg.LogRetentionDays; d > 0 {
+	if d := s.Settings().LogRetentionDays; d > 0 {
 		s.DB.Where("at < ?", time.Now().AddDate(0, 0, -d)).Delete(&model.Event{})
 	}
 }

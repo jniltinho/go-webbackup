@@ -1,15 +1,20 @@
 <script setup>
 // Previous / next over a list the server pages ({items, total}).
+import { ref } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { t } from '../i18n'
 
 const props = defineProps({ total: Number, limit: Number })
 const offset = defineModel({ type: Number, default: 0 })
-const go = (d) => (offset.value = Math.max(0, offset.value + d * props.limit))
+const root = ref(null)
+function go(d) {
+  offset.value = Math.max(0, offset.value + d * props.limit)
+  root.value.previousElementSibling?.scrollTo(0, 0) // the list above scrolls in its own frame: a new page starts at its top
+}
 </script>
 
 <template>
-  <div class="mt-3 flex items-center justify-end gap-2 text-fg-muted">
+  <div ref="root" class="mt-3 flex items-center justify-end gap-2 text-fg-muted">
     <span class="mono mr-1">{{
       t('{from}–{to} of {total}', { from: total ? offset + 1 : 0, to: Math.min(offset + limit, total), total })
     }}</span>

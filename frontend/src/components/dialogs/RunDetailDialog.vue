@@ -81,10 +81,10 @@ const cancel = () => act(() => api('POST', `/runs/${props.id}/cancel`), t('Run #
         <tbody>
           <tr v-for="it in run.items" :key="it.id">
             <td class="mono font-semibold">{{ it.database }}</td>
-            <td><StatusBadge :status="it.status" /></td>
+            <td class="fit"><StatusBadge :status="it.status" /></td>
             <td class="mono num">{{ bytes(it.bytes) }}</td>
             <td class="mono num">{{ duration(it.started_at, it.finished_at || (it.status === 'running' ? null : it.started_at)) }}</td>
-            <td class="mono break-all" :class="{ 'text-err': it.error }">{{ it.error || it.path }}</td>
+            <td class="wrap mono" :class="{ 'text-err': it.error }">{{ it.error || it.path }}</td>
           </tr>
           <tr v-if="!run.items.length">
             <td class="empty" colspan="5">{{ active(run.status) ? t('Waiting for a worker…') : t('No database was processed') }}</td>

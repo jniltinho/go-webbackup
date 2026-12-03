@@ -6,7 +6,7 @@ audit trail. One binary (the console is embedded), one all-in-one Docker image.
 
 - Go, [Echo](https://echo.labstack.com), [Asynq](https://github.com/hibiken/asynq) (Redis queue), SQLite (WAL,
   through the pure Go [modernc.org/sqlite](https://modernc.org/sqlite)), Cobra CLI
-- Vue 3, Tailwind CSS, [Vite+](https://viteplus.dev) (`vp`); English and Português (Brasil); five themes, each flat
+- Vue 3, Tailwind CSS, [Vite+](https://viteplus.dev) (`vp`); English and Português (Brasil); nine themes, each flat
   or with volume
 - Dumps are made by the native tools (`mysqldump`/`mariadb-dump`, `pg_dump`, `pg_dumpall`) and **streamed** to the
   destination: a database larger than the platform's disk is fine
@@ -83,6 +83,18 @@ About the rclone providers:
 A dump is verified while it streams (exit status of the tool, end of the gzip stream, completion marker, table
 count) and is written under a temporary `.part` name; only a verified dump gets its backup name. A failed,
 cancelled or interrupted dump leaves no file that looks like a backup. The SHA-256 of every file is in the catalog.
+
+### Settings in the console
+
+*Settings* (administrators) has one tab per subject:
+
+- **General** — the console's name (header, browser tab, subject of every mail) and the headline of the sign-in page;
+- **E-mail (SMTP)** — the mail server of the job notifications, with a test message;
+- **Operation** — session lifetime, the time limit of a run, how long the audit trail and the system log are
+  kept, and the part size of an S3 upload. These start from `config.toml` (or the `GO_WEBBACKUP_*` variables);
+  once saved in the console, the saved value is the one used, by the console and by the worker alike;
+- **Platform** — read-only: version, time zone, address, HTTPS mode, data directory, concurrent runs, Redis.
+  These are what a process needs before it can read the database, so they stay in `config.toml`.
 
 ### Retention
 

@@ -231,7 +231,21 @@ func (srv *Server) routes() {
 		return w.Error()
 	})
 
-	// settings
+	// settings: what the console changes, and beside it what only config.toml or the environment sets
+	srv.add("GET", "/settings", permAdmin, "settings.read", func(c *echo.Context) error {
+		cfg := s.Cfg
+		return c.JSON(200, map[string]any{"settings": s.Settings(), "platform": map[string]any{
+			"version": Version, "timezone": s.Loc.String(), "addr": cfg.Addr, "data_dir": cfg.DataDir, "tls_mode": cfg.TLSMode,
+			"secure_cookie": cfg.SecureCookie, "worker_concurrency": cfg.WorkerConcurrency, "redis_addr": cfg.RedisAddr}})
+	})
+	srv.add("PUT", "/settings", permAdmin, "settings.save", func(c *echo.Context) error {
+		var in service.Settings
+		if err := c.Bind(&in); err != nil {
+			return err
+		}
+		target(c, in.AppName)
+		return noContent(c, s.SaveSettings(in))
+	})
 	srv.add("GET", "/settings/smtp", permAdmin, "settings.read", func(c *echo.Context) error { return c.JSON(200, s.SMTPSettings(false)) })
 	srv.add("PUT", "/settings/smtp", permAdmin, "settings.smtp", func(c *echo.Context) error {
 		var in service.SMTP
@@ -248,7 +262,8 @@ func (srv *Server) routes() {
 			return err
 		}
 		target(c, in.To)
-		if err := s.SendMail([]string{strings.TrimSpace(in.To)}, "[go-webbackup] test message", "The mail settings of go-webbackup work.\n"); err != nil {
+		name := s.Settings().AppName
+		if err := s.SendMail([]string{strings.TrimSpace(in.To)}, "["+name+"] test message", "The mail settings of "+name+" work.\n"); err != nil {
 			return service.Failed(err.Error())
 		}
 		return c.NoContent(http.StatusNoContent)
@@ -342,6 +357,7 @@ func (srv *Server) login(c *echo.Context) error {
 
 // health is healthy only with the database readable, Redis reachable and a worker connected.
 func (srv *Server) health(c *echo.Context) error {
+	app := srv.S.Settings() // the sign-in page shows the console's name before anyone signs in
 	cause := ""
 	if db, err := srv.S.DB.DB(); err != nil || db.Ping() != nil {
 		cause = "database"
@@ -353,7 +369,7 @@ func (srv *Server) health(c *echo.Context) error {
 		cause = "worker"
 	}
 	if cause != "" {
-		return c.JSON(http.StatusServiceUnavailable, map[string]string{"status": "unhealthy", "cause": cause, "version": Version})
+		return c.JSON(http.StatusServiceUnavailable, map[string]string{"status": "unhealthy", "cause": cause, "version": Version, "name": app.AppName, "title": app.AppTitle})
 	}
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok", "version": Version})
+	return c.JSON(http.StatusOK, map[string]string{"status": "ok", "version": Version, "name": app.AppName, "title": app.AppTitle})
 }

@@ -16,7 +16,7 @@ provider should be a form: pick the provider, fill what it asks, test.
   with that provider's own options; the hand-written configuration stays as the last entry, *Custom
   configuration*, for layered remotes and everything the form does not cover.
 - The platform builds the rclone configuration from the form, encrypts it like every other stored secret, and
-  obscures password options itself (`rclone obscure`, fed on stdin).
+  obscures password options itself, in its own process (rclone's scheme, no `rclone obscure` started).
 - Editing shows the non-secret options again; secret options are never returned, only named, and an empty secret
   field keeps what is stored.
 - **OAuth providers** (Google Drive, Dropbox, Box…): the form takes the token that `rclone authorize` prints on a

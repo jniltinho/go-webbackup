@@ -18,7 +18,7 @@ const roles = () => ({ admin: t('Administrator'), operator: t('Operator'), read:
     <h1 class="page-title">{{ t('Users') }}</h1>
     <button type="button" class="btn" @click="editing = {}"><Plus size="1.07rem" /> {{ t('New user') }}</button>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
@@ -35,12 +35,15 @@ const roles = () => ({ admin: t('Administrator'), operator: t('Operator'), read:
         <tr v-for="u in items" :key="u.id">
           <td class="mono font-semibold">{{ u.username }}</td>
           <td>{{ u.full_name }}</td>
-          <td><span class="badge" :class="{ info: u.role === 'admin' }">{{ roles()[u.role] }}</span></td>
-          <td>
-            <span class="badge" :class="u.enabled ? 'ok' : 'warn'">{{ u.enabled ? t('enabled') : t('disabled') }}</span>
+          <td class="fit">
+            <span class="badge status" :class="{ info: u.role === 'admin' }">{{ roles()[u.role] }}</span>
           </td>
-          <td>{{ u.last_login_at ? when(u.last_login_at) : t('never') }}</td>
-          <td>{{ when(u.created_at) }}</td>
+          <td class="fit">
+            <span class="badge status" :class="u.enabled ? 'ok' : 'warn'">{{ u.enabled ? t('enabled') : t('disabled') }}</span>
+          </td>
+          <td v-if="u.last_login_at" class="mono">{{ when(u.last_login_at) }}</td>
+          <td v-else class="text-fg-muted">{{ t('never') }}</td>
+          <td class="mono">{{ when(u.created_at) }}</td>
           <td>
             <div class="acts">
               <button type="button" class="btn-icon" :title="t('Edit')" :aria-label="t('Edit')" @click="editing = u">

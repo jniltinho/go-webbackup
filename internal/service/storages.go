@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"gorm.io/gorm"
 	"io"
 	"maps"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"go-webbackup/internal/model"
 	"go-webbackup/internal/storage"
@@ -42,9 +44,12 @@ type StorageView struct {
 	// of a provider destination: its options that are not secret, and the names of those that are and are stored
 	RcloneOptions map[string]string `json:"rclone_options,omitempty"`
 	RcloneSecrets []string          `json:"rclone_secrets,omitempty"`
-	Jobs          int64             `json:"jobs"`
-	Backups       int64             `json:"backups"`
-	Bytes         int64             `json:"bytes"`
+	// RcloneWithheld: the catalog could not be read, so every option is among the secrets. Such a view is not a
+	// basis for an edit: the form would send back empty what it was never shown.
+	RcloneWithheld bool  `json:"rclone_withheld,omitempty"`
+	Jobs           int64 `json:"jobs"`
+	Backups        int64 `json:"backups"`
+	Bytes          int64 `json:"bytes"`
 }
 
 func (s *Service) storageView(m model.Storage) StorageView {
@@ -54,8 +59,8 @@ func (s *Service) storageView(m model.Storage) StorageView {
 	s.DB.Model(&model.Backup{}).Where("storage_id = ? AND status = ?", m.ID, "stored").Select("COALESCE(SUM(bytes),0)").Scan(&v.Bytes)
 	if m.Kind == "rclone" && m.RcloneProvider != "" {
 		conf, _ := s.Box.Open(m.RcloneConfig)
-		p, _ := s.provider(m.RcloneProvider)
-		v.RcloneOptions = map[string]string{}
+		p, err := s.provider(m.RcloneProvider)
+		v.RcloneOptions, v.RcloneWithheld = map[string]string{}, err != nil
 		for k, val := range storage.Section(conf) {
 			// an option this rclone does not describe is not known to be harmless: named, never shown
 			if o, ok := p.Option(k); ok && !o.Secret {
@@ -144,7 +149,7 @@ func (s *Service) providerConfig(in StorageInput, old map[string]string, f map[s
 	for name, v := range in.RcloneOptions {
 		o, ok := p.Option(name)
 		if !o.Password { // a password may begin or end with a blank; rclone trims every other value itself
-			v = strings.TrimSpace(v)
+			v = strings.Trim(v, " \t") // not a line break: that is refused below, wherever it is
 		}
 		key := "rclone_options." + name
 		switch {
@@ -210,17 +215,21 @@ func (s *Service) dest(m *model.Storage) (storage.Dest, error) {
 	rc, err := s.Box.Open(m.RcloneConfig)
 	d := storage.Dest{Kind: m.Kind, Endpoint: m.Endpoint, Region: m.Region, Bucket: m.Bucket, Prefix: m.Prefix,
 		AccessKey: m.AccessKey, SecretKey: sk, PathStyle: m.PathStyle, Path: m.Path, RcloneConfig: rc,
-		TmpDir: filepath.Join(s.Cfg.TmpDir(), s.Proc), ChunkMB: s.Cfg.S3ChunkMB}
+		TmpDir: filepath.Join(s.Cfg.TmpDir(), s.Proc), ChunkMB: s.Settings().S3ChunkMB}
 	if m.Kind != "rclone" || err != nil {
 		return d, err
 	}
-	if p, perr := s.provider(m.RcloneProvider); perr == nil {
+	if m.RcloneProvider != "" {
+		p, perr := s.provider(m.RcloneProvider)
 		for k, v := range storage.Section(rc) {
-			// rclone works with the clear password: that is what an error of its could carry
-			if o, _ := p.Option(k); o.Secret {
+			// what the view shows to nobody is a secret here as well: an option the installed rclone does not
+			// describe, and every option when it describes nothing. rclone works with the clear password, so
+			// that is what an error of its could carry.
+			o, ok := p.Option(k)
+			if unknown := perr != nil || !ok; k != "type" && (unknown || o.Secret) {
 				d.Secrets = append(d.Secrets, v)
-				if o.Password {
-					d.Secrets = append(d.Secrets, storage.Reveal(v))
+				if clear := storage.Reveal(v); (unknown || o.Password) && utf8.ValidString(clear) {
+					d.Secrets = append(d.Secrets, clear)
 				}
 			}
 		}
@@ -336,20 +345,10 @@ func (s *Service) saveStorage(id uint, in StorageInput) (*StorageView, error) {
 	if len(f) > 0 {
 		return nil, Invalid(f)
 	}
-	if id != 0 {
-		var held int64
-		s.DB.Model(&model.Backup{}).Where("storage_id = ? AND status = ?", id, "stored").Count(&held)
-		moved := m.Kind != in.Kind || m.RcloneProvider != in.RcloneProvider || s.relocated(in, oldConf) || m.Endpoint != in.Endpoint || m.Bucket != in.Bucket || m.Prefix != in.Prefix || m.Path != in.Path ||
-			(in.RcloneConfig != "" && rcloneRemote(in.RcloneConfig) != rcloneRemote(oldConf))
-		if held > 0 && moved {
-			return nil, Conflict("this destination holds " + itoa(held) + " stored backups: where it points cannot change (name and credentials can)")
-		}
-		var writing int64
-		s.DB.Model(&model.Run{}).Where("status IN ? AND job_id IN (?)", active, s.DB.Model(&model.Job{}).Select("id").Where("storage_id = ?", id)).Count(&writing)
-		if writing > 0 && moved {
-			return nil, Conflict("a run is writing to this destination: where it points cannot change now")
-		}
-	}
+	moved := id != 0 && (m.Kind != in.Kind || m.RcloneProvider != in.RcloneProvider || s.relocated(in, oldConf) || m.Endpoint != in.Endpoint ||
+		m.Bucket != in.Bucket || m.Prefix != in.Prefix || m.Path != in.Path ||
+		(in.RcloneConfig != "" && rcloneRemote(in.RcloneConfig) != rcloneRemote(oldConf)))
+	was := *m
 	m.Name, m.Kind, m.Endpoint, m.Region, m.Bucket, m.Prefix = in.Name, in.Kind, in.Endpoint, in.Region, in.Bucket, in.Prefix
 	m.AccessKey, m.PathStyle, m.Path, m.RcloneProvider = in.AccessKey, in.PathStyle, in.Path, in.RcloneProvider
 	if in.SecretKey != "" {
@@ -358,19 +357,38 @@ func (s *Service) saveStorage(id uint, in StorageInput) (*StorageView, error) {
 	if in.RcloneConfig != "" {
 		m.RcloneConfig = s.Box.Seal(in.RcloneConfig)
 	}
-	res := s.DB.Create(m)
-	if id != 0 {
-		// "IS" also matches a row that had no configuration
-		res = s.DB.Model(m).Select("*").Where("rclone_config IS ?", read).Updates(m)
-	}
-	if err := res.Error; err != nil {
+	// The checks and the write are one transaction on the database's only connection: a run cannot start, nor
+	// finish and leave its backup, between the counting and the writing.
+	err := s.DB.Transaction(func(tx *gorm.DB) error {
+		if id == 0 {
+			return tx.Create(m).Error
+		}
+		if moved {
+			var held, writing int64
+			tx.Model(&model.Backup{}).Where("storage_id = ? AND status = ?", id, "stored").Count(&held)
+			if held > 0 {
+				return Conflict("this destination holds " + itoa(held) + " stored backups: where it points cannot change (name and credentials can)")
+			}
+			tx.Model(&model.Run{}).Where("status IN ? AND job_id IN (?)", active, tx.Model(&model.Job{}).Select("id").Where("storage_id = ?", id)).Count(&writing)
+			if writing > 0 {
+				return Conflict("a run is writing to this destination: where it points cannot change now")
+			}
+		}
+		// Written only if the row still is what this edit read — where it points, and the configuration (a token
+		// rclone refreshed meanwhile): otherwise the edit is made again on what is stored now. "IS" also
+		// matches a row that had no configuration; the provider of a row older than that column is NULL.
+		res := tx.Model(m).Select("*").Where("rclone_config IS ? AND kind = ? AND COALESCE(rclone_provider, '') = ? AND endpoint = ? AND bucket = ? AND prefix = ? AND path = ?",
+			read, was.Kind, was.RcloneProvider, was.Endpoint, was.Bucket, was.Prefix, was.Path).Updates(m)
+		if res.Error == nil && res.RowsAffected == 0 {
+			return errStale
+		}
+		return res.Error
+	})
+	if err != nil {
 		if unique(err) {
 			return nil, Invalid(map[string]string{"name": "this name is already in use"})
 		}
 		return nil, err
-	}
-	if res.RowsAffected == 0 {
-		return nil, errStale
 	}
 	v := s.storageView(*m)
 	return &v, nil

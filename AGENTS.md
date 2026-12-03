@@ -28,7 +28,7 @@ console. The specification is in `openspec/`; read the change's `design.md` befo
   `components/Modal.vue`; confirmations and messages use `dialogs.js` and `toasts.js`, never `alert`/`confirm`.
 - Colours are roles of `frontend/src/themes/contract.css`; a theme is one file that sets every role
   (`themes.test.js`). Sizes are in `rem`. Corners come from the contract's radius role
-  (zero in every theme but `windows-xp`): never a hard-coded radius. No CDN, no inline script (the CSP forbids both).
+  (zero in every theme but `windows-xp`, `macos` and `macos-dark`): never a hard-coded radius. No CDN, no inline script (the CSP forbids both).
 - Shell text built in Go quotes every value with `executor.Quote`.
 
 ## Commands

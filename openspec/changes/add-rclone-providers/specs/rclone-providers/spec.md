@@ -23,6 +23,12 @@ rclone run a program. Only administrators SHALL be able to read the catalog.
   containing `command`)
 - **THEN** that option is not in the catalog and is refused if sent
 
+#### Scenario: Section name that carries options
+
+- **WHEN** a configuration has a section whose name is not a plain remote name (such as one beginning with `:`
+  and holding `ssh=…`)
+- **THEN** the system refuses the configuration
+
 #### Scenario: Not an administrator
 
 - **WHEN** an operator, read-only or report user asks for the provider catalog
@@ -105,6 +111,22 @@ An edit that leaves a secret option empty SHALL keep its stored value.
   option, or the access or refresh token of the configuration as rclone last rewrote it
 - **THEN** the message shown, logged and audited has that value replaced
 
+#### Scenario: Short secret
+
+- **WHEN** rclone's error text contains a secret of one to three characters
+- **THEN** it is replaced like any other
+
+#### Scenario: Catalog unavailable during an operation
+
+- **WHEN** the catalog cannot be read while a provider destination is used
+- **THEN** every stored option value of that destination is replaced in rclone's error text
+
+#### Scenario: Token replaced during the operation
+
+- **WHEN** rclone's error text contains a token it replaced earlier in the same operation, or a credential of a
+  remote that a custom configuration wraps
+- **THEN** the message shown, logged and audited has that value replaced
+
 #### Scenario: Value that rclone would read as quoted
 
 - **WHEN** an option value other than a password begins with a double quote or a backtick
@@ -140,6 +162,12 @@ holds stored backups or that a run is writing to, and SHALL allow its secret opt
 
 - **WHEN** an administrator changes an option that is not secret while a run is writing to the destination
 - **THEN** the system refuses it
+
+#### Scenario: Two edits at once
+
+- **WHEN** an edit read the destination, another edit then moved it and a backup was stored at the new place,
+  and the first edit is written
+- **THEN** the first edit is judged against the destination as it is now, and refused if it would move it
 
 #### Scenario: Credentials rotated with backups stored
 

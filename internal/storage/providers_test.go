@@ -119,6 +119,17 @@ func TestSection(t *testing.T) {
 		ValidateRclone(BuildSection("alias", map[string]string{"host": ":sftp,ssh='/bin/evil':x"})) == nil {
 		t.Fatal("a command option passed the validator")
 	}
+	// nor in a section's name, which rclone would read as a backend made on the spot
+	for _, name := range []string{":sftp,host=h,ssh='sh -c id'", "a]b", "-x", "dst] x"} {
+		if ValidateRclone("["+name+"]\ntype = sftp\n") == nil || ValidateRclone("[dst]\ntype = alias\n["+name+"]\ntype = sftp\n") == nil {
+			t.Fatalf("the section name %q passed the validator", name)
+		}
+	}
+	for _, name := range []string{"my box.1+a@b-c", ".archive", "+archive", "@archive", "cópia_2"} {
+		if err := ValidateRclone("[" + name + "]\ntype = sftp\n"); err != nil {
+			t.Fatalf("the remote name %q: %v", name, err)
+		}
+	}
 }
 
 // rclone rewrites its configuration file when it refreshes a token: the next call must start from that text.
@@ -158,7 +169,23 @@ func TestKeeper(t *testing.T) {
 	if _, err := d.exists(ctx, "f"); err != nil || len(saved) != 1 || !strings.Contains(d.config(), "NEWrefresh99") {
 		t.Fatalf("an invalid rewrite was kept: %v %q", err, saved)
 	}
-	if got := d.scrub("401 NEWaccess99 NEWrefresh99 clientSECRET OLDaccess99"); got != "401 *** *** *** OLDaccess99" {
+	// the token rclone replaced is still a secret, and so is one of a remote this one wraps
+	d.RcloneConfig += "\n[under]\ntype = drive\ntoken = {\"access_token\":\"UNDERaccess\"}\npass = " + Obscure("under pass")
+	if got := d.scrub("401 NEWaccess99 NEWrefresh99 clientSECRET OLDaccess99 UNDERaccess 'under pass'"); got != "401 *** *** *** *** *** '***'" {
 		t.Fatalf("scrub: %q", got)
+	}
+	// a call that fails after rclone refreshed the token once more: the token of this very call, the one before
+	// it, the first, and a password however short are all gone from the error
+	d.Secrets = append(d.Secrets, "abc")
+	t.Setenv("FAKE_REFRESH", strings.ReplaceAll(fresh, "NEW", "THIRD"))
+	t.Setenv("FAKE_ERR", "401 THIRDaccess99 NEWrefresh99 OLDrefresh99 password=abc")
+	_, err := d.exists(ctx, "f")
+	if err == nil || !strings.Contains(d.config(), "THIRDrefresh99") {
+		t.Fatalf("the failing call's refresh was not kept: %v", err)
+	}
+	for _, leak := range []string{"THIRDaccess99", "NEWrefresh99", "OLDrefresh99", "abc"} {
+		if strings.Contains(err.Error(), leak) {
+			t.Fatalf("%q left in the error: %v", leak, err)
+		}
 	}
 }

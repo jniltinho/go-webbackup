@@ -56,7 +56,7 @@ func (s *Service) StartRun(jobID uint, trigger, by string) (*model.Run, error) {
 	if s.Queue == nil {
 		err = errors.New("no queue")
 	} else {
-		err = s.Queue.EnqueueRun(run.ID, time.Duration(s.Cfg.RunTimeoutHours)*time.Hour)
+		err = s.Queue.EnqueueRun(run.ID, time.Duration(s.Settings().RunTimeoutHours)*time.Hour)
 	}
 	if err != nil {
 		s.DB.Model(&run).Updates(map[string]any{"status": model.StatusFailed, "error": "could not queue the run: " + err.Error(), "finished_at": time.Now()})
@@ -235,7 +235,7 @@ func (s *Service) ExecuteRun(ctx context.Context, runID uint) error {
 	case run.CancelRequested:
 		s.finish(&run, model.StatusCancelled, "cancelled")
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		s.finish(&run, model.StatusFailed, fmt.Sprintf("timed out after %d hours", s.Cfg.RunTimeoutHours))
+		s.finish(&run, model.StatusFailed, fmt.Sprintf("timed out after %d hours", s.Settings().RunTimeoutHours))
 	case ctx.Err() != nil:
 		// the worker is stopping: the database in progress starts over on the next delivery
 		s.DB.Model(&model.RunItem{}).Where("run_id = ? AND status = ?", run.ID, model.StatusRunning).

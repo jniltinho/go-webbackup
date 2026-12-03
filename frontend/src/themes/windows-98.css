@@ -1,0 +1,54 @@
+/* Windows 98 (light): the grey window face, navy title bars, the teal desktop behind the sign-in,
+ * square raised edges.
+ * Only roles of the contract in contract.css; text pairs keep 7:1 (themes.test.js), also under the
+ * shade of the volume style. */
+:root[data-theme='windows-98'],
+.swatch[data-theme='windows-98'] {
+  --color-page: #7fbfbf;
+  --color-surface: #c0c0c0;
+  --color-surface-2: #cacaca;
+  --color-row-alt: #c8c8c8;
+  --color-row-hover: #ffffe1;
+  --color-line: #808080;
+  --color-line-strong: #000000;
+  --color-fg: #000000;
+  --color-fg-strong: #000000;
+  --color-fg-muted: #262626;
+  --color-link: #000080;
+  --color-field: #ffffff;
+  --color-field-line: #404040;
+  --color-focus: #000000;
+  --color-action: #000080;
+  --color-action-hover: #0000a8;
+  --color-on-action: #ffffff;
+  --color-action-2: #c0c0c0;
+  --color-action-2-hover: #d4d4d4;
+  --color-on-action-2: #000000;
+  --color-danger: #800000;
+  --color-danger-hover: #680000;
+  --color-on-danger: #ffffff;
+  --color-header: #000080;
+  --color-on-header: #ffffff;
+  --color-on-header-muted: #e0e0ff;
+  --color-header-bar: #1084d0;
+  --color-nav: #00005c;
+  --color-on-nav: #ffffff;
+  --color-nav-active: #c0c0c0;
+  --color-on-nav-active: #000000;
+  --color-ok: #003a00;
+  --color-err: #680000;
+  --color-warn: #3d3000;
+  --color-info: #000080;
+  --color-ok-soft: #d5ead5;
+  --color-err-soft: #f0d0d0;
+  --color-warn-soft: #ffffe1;
+  --color-info-soft: #d0d8f0;
+  --color-backdrop: rgba(0, 64, 64, 0.45);
+  --color-edge-light: rgba(255, 255, 255, 0.9);
+  --color-edge-dark: rgba(0, 0, 0, 0.5);
+  --color-shade: rgba(0, 0, 0, 0.08);
+  --radius: 0;
+  --paint-page: #008080;
+  --font-sans: Tahoma, Arial, 'DejaVu Sans', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'Lucida Console', 'IBM Plex Mono', monospace;
+}

@@ -34,6 +34,18 @@ export async function api(method, path, body) {
   throw new ApiError(serverText(data?.detail || data?.title || r.statusText), r.status, fields)
 }
 
+// brand is how the console presents itself — its name and the sign-in headline, set in Settings — with what the
+// server says of its health; anyone may read it, the sign-in page first.
+export const brand = reactive({ name: 'go-webbackup', title: '', version: '', status: '' })
+export async function loadBrand() {
+  try {
+    Object.assign(brand, await (await fetch('/api/health')).json()) // 503 carries the same fields when unhealthy
+  } catch {
+    // no answer: the default name stays and the sign-in itself will tell
+  }
+}
+loadBrand()
+
 // loaded settles when the first session check answered: the router waits for it, so a page opened by its address
 // is judged with the user's role and not as signed out.
 export const loaded = api('GET', '/auth/me')

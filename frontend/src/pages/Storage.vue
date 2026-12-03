@@ -28,27 +28,29 @@ async function test(s) {
     <h1 class="page-title">{{ t('Storage') }}</h1>
     <button v-if="can('manage')" type="button" class="btn" @click="editing = {}"><Plus size="1.07rem" /> {{ t('New destination') }}</button>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
           <th>{{ t('Name') }}</th>
           <th>{{ t('Kind') }}</th>
-          <th>{{ t('Location') }}</th>
-          <th>{{ t('Backups') }}</th>
+          <th class="trunc w-[45%]">{{ t('Location') }}</th>
+          <th class="num">{{ t('Backups') }}</th>
           <th class="num">{{ t('Size') }}</th>
-          <th>{{ t('Jobs') }}</th>
+          <th class="num">{{ t('Jobs') }}</th>
           <th><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="s in items" :key="s.id">
           <td class="font-semibold">{{ s.name }}</td>
-          <td><span class="badge" :class="{ info: s.kind === 's3' }">{{ s.rclone_provider || kinds()[s.kind] }}</span></td>
-          <td class="mono">{{ where(s) }}</td>
-          <td>{{ s.backups }}</td>
+          <td class="fit">
+            <span class="badge status" :class="{ info: s.kind === 's3' }">{{ s.rclone_provider || kinds()[s.kind] }}</span>
+          </td>
+          <td class="trunc mono" :title="where(s)">{{ where(s) }}</td>
+          <td class="mono num">{{ s.backups }}</td>
           <td class="mono num">{{ bytes(s.bytes) }}</td>
-          <td>{{ s.jobs }}</td>
+          <td class="mono num">{{ s.jobs }}</td>
           <td>
             <div class="acts">
               <button

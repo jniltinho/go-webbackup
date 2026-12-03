@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"gorm.io/gorm"
 	"maps"
 	"os"
 	"path/filepath"
@@ -132,6 +133,12 @@ func TestProviderDestination(t *testing.T) {
 		}
 	}
 	// a value that embeds an option running a program is refused by the validator of the built text
+	// a line break at an end of a value is a line break too
+	for _, host := range []string{"backup.example.com\n", "\r\nbackup.example.com"} {
+		if _, err := s.SaveStorage(v.ID, sftp(map[string]string{"host": host})); fields(err) != "rclone_options.host" {
+			t.Errorf("the host %q: %v", host, err)
+		}
+	}
 	if _, err := s.SaveStorage(v.ID, sftp(map[string]string{"host": ":sftp,ssh='/bin/evil':x"})); fields(err) != "rclone_provider" {
 		t.Errorf("inline command option: %v", err)
 	}
@@ -171,15 +178,51 @@ func TestProviderDestination(t *testing.T) {
 
 	// a refresh lands between an edit's reading and its writing: that write changes nothing, and the edit made
 	// again keeps the new token
-	stale, _ := s.storage(v.ID)
-	s.DB.Model(&model.Storage{}).Where("id = ?", v.ID).Update("rclone_config", s.Box.Seal("[dst]\ntype = drive\nscope = drive.file\ntoken = LANDED\n"))
-	if res := s.DB.Model(stale).Select("*").Where("rclone_config IS ?", stale.RcloneConfig).Updates(stale); res.RowsAffected != 0 {
-		t.Fatal("a row read before the refresh overwrote it")
-	}
+	landed := false
+	s.DB.Callback().Query().After("gorm:query").Register("test:refresh", func(tx *gorm.DB) {
+		if _, ok := tx.Statement.Dest.(*model.Storage); ok && !landed {
+			landed = true
+			tx.Session(&gorm.Session{NewDB: true}).Model(&model.Storage{}).Where("id = ?", v.ID).
+				Update("rclone_config", s.Box.Seal("[dst]\ntype = drive\nscope = drive.file\ntoken = LANDED\n"))
+		}
+	})
+	defer s.DB.Callback().Query().Remove("test:refresh")
 	delete(drive.RcloneOptions, "token")
-	if _, err := s.SaveStorage(v.ID, drive); err != nil || !strings.Contains(s.storedConf(t, v.ID), "token = LANDED") {
+	if _, err := s.SaveStorage(v.ID, drive); err != nil || !landed || !strings.Contains(s.storedConf(t, v.ID), "token = LANDED") {
 		t.Fatalf("edit after a refresh: %v %q", err, s.storedConf(t, v.ID))
 	}
+
+	// another edit moves the destination, and a backup is stored there, between this edit's reading and its
+	// writing: this edit, which still carries the old path, is made again and refused
+	var e *Error
+	moved := false
+	s.DB.Callback().Query().After("gorm:query").Register("test:move", func(tx *gorm.DB) {
+		if _, ok := tx.Statement.Dest.(*model.Storage); ok && !moved {
+			moved = true
+			db := tx.Session(&gorm.Session{NewDB: true})
+			db.Model(&model.Storage{}).Where("id = ?", v.ID).Update("path", "moved")
+			db.Create(&model.Backup{StorageID: v.ID, Status: "stored", Path: "moved/x"})
+		}
+	})
+	if _, err := s.SaveStorage(v.ID, drive); !moved || !errors.As(err, &e) || e.Status != 409 {
+		t.Fatalf("a stale edit moved a destination back: %v", err)
+	}
+	s.DB.Callback().Query().Remove("test:move")
+	s.DB.Where("storage_id = ?", v.ID).Delete(&model.Backup{})
+	s.DB.Model(&model.Storage{}).Where("id = ?", v.ID).Update("path", drive.Path)
+
+	// a run queued on a job of this destination freezes it as stored backups do
+	job := model.Job{Name: "j", StorageID: v.ID}
+	s.DB.Create(&job)
+	run := model.Run{JobID: job.ID, Status: model.StatusQueued}
+	s.DB.Create(&run)
+	drive.Path = "elsewhere"
+	if _, err := s.SaveStorage(v.ID, drive); !errors.As(err, &e) || e.Status != 409 || !strings.Contains(e.Error(), "run is writing") {
+		t.Fatalf("path changed under a queued run: %v", err)
+	}
+	drive.Path = "backups"
+	s.DB.Delete(&run)
+	s.DB.Delete(&job)
 
 	// an option the installed rclone no longer describes: kept through an edit, named, never shown
 	m, _ = s.storage(v.ID)
@@ -189,10 +232,16 @@ func TestProviderDestination(t *testing.T) {
 		strings.Join(v.RcloneSecrets, ",") != "gone_in_this_release,token" || len(v.RcloneOptions) != 1 {
 		t.Fatalf("unknown stored option: %v %+v", err, v)
 	}
+	// what the view withholds is taken out of rclone's errors as well: the value of an option rclone no longer
+	// describes, and its clear text when it was an obscured password
+	old := *m
+	old.RcloneConfig = s.Box.Seal(s.storedConf(t, v.ID) + "old_pw = " + storage.Obscure("old clear") + "\n")
+	if d, err := s.dest(&old); err != nil || !slices.Contains(d.Secrets, "keep-me") || !slices.Contains(d.Secrets, "old clear") {
+		t.Fatalf("secrets of unknown options: %v %q", err, d.Secrets)
+	}
 
 	// with backups stored the provider, the path and every option that is not a secret are frozen; credentials are not
 	s.DB.Create(&model.Backup{StorageID: v.ID, Status: "stored", Path: "x"})
-	var e *Error
 	if _, err := s.SaveStorage(v.ID, sftp(map[string]string{"host": "h"})); !errors.As(err, &e) || e.Status != 409 {
 		t.Fatalf("provider changed under stored backups: %v", err)
 	}
@@ -213,11 +262,15 @@ func TestProviderDestination(t *testing.T) {
 	m, _ = s.storage(v.ID)
 	s.catalog.list = nil
 	t.Setenv("FAKE_BROKEN", "1")
-	if v := s.storageView(*m); len(v.RcloneOptions) != 0 || len(v.RcloneSecrets) != 3 {
+	if v := s.storageView(*m); len(v.RcloneOptions) != 0 || len(v.RcloneSecrets) != 3 || !v.RcloneWithheld {
 		t.Fatalf("view without the catalog: %+v", v)
 	}
 	if _, err := s.SaveStorage(v.ID, drive); fields(err) != "rclone_provider" {
 		t.Fatalf("save without the catalog: %v", err)
+	}
+	// and every stored value is then a secret for rclone's errors, the ones the catalog would have shown too
+	if d, err := s.dest(m); err != nil || !slices.Contains(d.Secrets, "drive.file") || !slices.Contains(d.Secrets, "keep-me") {
+		t.Fatalf("secrets without the catalog: %v %q", err, d.Secrets)
 	}
 	t.Setenv("FAKE_BROKEN", "")
 
@@ -225,5 +278,10 @@ func TestProviderDestination(t *testing.T) {
 	c, err := s.SaveStorage(0, StorageInput{Name: "custom", Kind: "rclone", RcloneConfig: "[x]\ntype = sftp\nhost = h\n", Path: "p"})
 	if err != nil || c.RcloneProvider != "" || c.RcloneOptions != nil || !c.HasRcloneConfig {
 		t.Fatalf("custom: %v %+v", err, c)
+	}
+	// a destination older than the provider column has NULL in it: still editable
+	s.DB.Exec("UPDATE storages SET rclone_provider = NULL WHERE id = ?", c.ID)
+	if r, err := s.SaveStorage(c.ID, StorageInput{Name: "custom-renamed", Kind: "rclone", Path: "p"}); err != nil || r.Name != "custom-renamed" {
+		t.Fatalf("edit of a row from before the provider column: %v", err)
 	}
 }

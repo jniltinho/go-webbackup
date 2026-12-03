@@ -21,7 +21,7 @@ import {
   Settings,
   Users,
 } from 'lucide-vue-next'
-import { api, can, session } from './api'
+import { api, brand, can, session } from './api'
 import { cancelDialogs } from './dialogs'
 import { lang, languages, setLang, t } from './i18n'
 import { setSurface, setTheme, surface, theme, themes } from './themes'
@@ -78,11 +78,11 @@ async function signOut() {
 <template>
   <template v-if="session.ready">
     <Login v-if="!session.user" />
-    <div v-else class="grid h-screen grid-cols-[15rem_1fr] grid-rows-[3.5rem_1fr]">
+    <div v-else class="grid h-screen grid-cols-[15rem_minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)]">
       <header class="shell-head on-bar col-span-2">
         <button type="button" class="skip" @click="main.focus()">{{ t('Skip to content') }}</button>
         <DatabaseBackup size="1.57rem" class="text-header-bar" aria-hidden="true" />
-        <span class="text-[1.1rem] font-semibold tracking-[0.04em]">go-webbackup</span>
+        <span class="text-[1.1rem] font-semibold tracking-[0.04em]">{{ brand.name }}</span>
         <span class="flex-1" />
         <MenuButton
           class="btn-bar"
@@ -143,12 +143,13 @@ async function signOut() {
           <span class="sr-only">{{ t('Version') }}</span> {{ version(session.user.version) }}
         </p>
       </div>
-      <main ref="main" tabindex="-1" class="overflow-y-auto bg-page px-6 py-5 outline-none">
+      <!-- the page area never scrolls: a page is a column that fits it and scrolls inside its cards (style.css, .page) -->
+      <main ref="main" tabindex="-1" class="overflow-hidden bg-page px-6 py-5 outline-none">
         <!-- a page leaves fading and the next one comes in rising a little, as in ad-manager -->
         <RouterView v-slot="{ Component, route }">
-          <Transition name="page" mode="out-in" @before-enter="main.scrollTop = 0">
+          <Transition name="page" mode="out-in">
             <!-- keyed wrapper: a page may have more than one root element -->
-            <div :key="route.path">
+            <div :key="route.path" class="page">
               <component :is="Component" />
             </div>
           </Transition>
@@ -169,7 +170,8 @@ async function signOut() {
   gap: 0.75rem;
   padding: 0 0.5rem 0 1.1rem;
   color: var(--color-on-header);
-  background: var(--color-header);
+  /* the colour only: the volume style (style.css) lays its gradient over it */
+  background-color: var(--color-header);
   border-bottom: 3px solid var(--color-header-bar);
 }
 /* shown only to the keyboard: the first Tab stop jumps over the bar and the navigation */
@@ -190,7 +192,7 @@ async function signOut() {
   flex-direction: column;
   min-height: 0;
   color: var(--color-on-nav);
-  background: var(--color-nav);
+  background-color: var(--color-nav);
   border-right: 1px solid var(--color-line);
 }
 .navlink {

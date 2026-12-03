@@ -40,7 +40,7 @@ const contrast = (a, b) => {
 // focus ring: 3:1. A new way of putting one role on another goes here.
 const text = `
   fg/page fg/surface fg/surface-2 fg/row-alt fg/row-hover fg/field fg/info-soft fg/err-soft fg/warn-soft
-  fg-strong/page fg-strong/surface fg-strong/surface-2
+  fg-strong/page fg-strong/surface fg-strong/surface-2 fg-strong/row-hover
   fg-muted/page fg-muted/surface fg-muted/surface-2 fg-muted/row-alt fg-muted/row-hover fg-muted/field
   link/page link/surface link/info-soft
   on-action/action on-action/action-hover on-action-2/action-2 on-action-2/action-2-hover

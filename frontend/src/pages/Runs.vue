@@ -35,27 +35,29 @@ async function cancel(r) {
 <template>
   <div class="page-head">
     <h1 class="page-title">{{ t('Runs') }}</h1>
-    <label class="flex items-center gap-2.5">
-      <span class="lbl mb-0">{{ t('Status') }}</span>
-      <select v-model="status" class="inp w-auto">
-        <option value="">{{ t('All') }}</option>
-        <option value="queued">{{ t('queued') }}</option>
-        <option value="running">{{ t('running') }}</option>
-        <option value="success">{{ t('success') }}</option>
-        <option value="partial">{{ t('partial') }}</option>
-        <option value="failed">{{ t('failed') }}</option>
-        <option value="cancelled">{{ t('cancelled') }}</option>
-      </select>
-    </label>
+    <div class="filters">
+      <label>
+        <span class="lbl">{{ t('Status') }}</span>
+        <select v-model="status" class="inp w-auto">
+          <option value="">{{ t('All') }}</option>
+          <option value="queued">{{ t('queued') }}</option>
+          <option value="running">{{ t('running') }}</option>
+          <option value="success">{{ t('success') }}</option>
+          <option value="partial">{{ t('partial') }}</option>
+          <option value="failed">{{ t('failed') }}</option>
+          <option value="cancelled">{{ t('cancelled') }}</option>
+        </select>
+      </label>
+    </div>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
           <th>#</th>
-          <th>{{ t('Job') }}</th>
-          <th>{{ t('Server') }}</th>
-          <th>{{ t('Trigger') }}</th>
+          <th class="trunc w-[40%]">{{ t('Job') }}</th>
+          <th class="trunc">{{ t('Server') }}</th>
+          <th class="trunc w-[20%]">{{ t('Trigger') }}</th>
           <th>{{ t('Status') }}</th>
           <th class="num">{{ t('Stored') }}</th>
           <th class="num">{{ t('Failed') }}</th>
@@ -68,17 +70,17 @@ async function cancel(r) {
       <tbody>
         <tr v-for="r in items" :key="r.id">
           <td class="mono">{{ r.id }}</td>
-          <td class="font-semibold">{{ r.job_name }}</td>
-          <td>{{ r.server_name }}</td>
-          <td>
+          <td class="trunc font-semibold" :title="r.job_name">{{ r.job_name }}</td>
+          <td class="trunc" :title="r.server_name">{{ r.server_name }}</td>
+          <td class="trunc" :title="r.created_by">
             {{ r.trigger === 'schedule' ? t('schedule') : t('manual')
             }}<span v-if="r.created_by" class="text-fg-muted"> · {{ r.created_by }}</span>
           </td>
-          <td><StatusBadge :status="r.status" /></td>
+          <td class="fit"><StatusBadge :status="r.status" /></td>
           <td class="mono num">{{ r.ok_count }}</td>
           <td class="mono num" :class="{ 'font-semibold text-err': r.fail_count }">{{ r.fail_count }}</td>
           <td class="mono num">{{ bytes(r.bytes) }}</td>
-          <td>{{ when(r.started_at || r.created_at) }}</td>
+          <td class="mono">{{ when(r.started_at || r.created_at) }}</td>
           <td class="mono num">{{ duration(r.started_at, r.finished_at) }}</td>
           <td>
             <div class="acts">

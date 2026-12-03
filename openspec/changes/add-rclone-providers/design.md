@@ -142,6 +142,22 @@ one counts. This is a guard against moving a catalog by accident, not a boundary
 credential for another account points elsewhere too, here as with S3 keys. The price — no tuning of a
 destination while it holds backups — is accepted; a destination without backups is free.
 
+The two countings (stored backups, runs queued or running on a job of this destination) and the write are **one
+transaction** on the database's single connection: a run cannot start, nor finish and leave its backup, between
+the check and the change. A run exists as a row before it reads its destination, so one that starts after the
+transaction reads what the transaction wrote.
+
+The row is read before that transaction, so the write is conditional on the row still being what was read: the
+sealed configuration (decision 6) **and the fields that say where it points** — kind, provider, endpoint,
+bucket, prefix, path. If another edit moved the destination meanwhile, nothing is written and the edit is made
+again on the row as it is now, where the checks above see the new location and what was stored at it.
+
+**Section names.** `ValidateRclone` also checks every section's name against rclone's rule for a remote's name
+(letters, digits, `_ . + @ -` and space, not beginning with `-` or space). The name is what the platform puts
+before the `:` of every path, and rclone reads a name beginning with `:` as a backend to make on the spot with
+its options written in the name — `ssh=` among them. This holds for custom configurations and for the file
+rclone leaves behind alike.
+
 ### 4. Reading a destination back
 
 `StorageView` gains `rclone_provider`, `rclone_options` (name → value for the options the catalog does not mark
@@ -151,6 +167,11 @@ downgraded) is treated as secret: named, never returned. A custom configuration 
 `has_rclone_config`, as today. When the catalog cannot be read, a provider destination is returned with empty
 `rclone_options` and every stored option named in `rclone_secrets`; saving it is refused by rule 1 rather than
 silently dropping its options.
+
+A view made while the catalog was unavailable names every option as secret and returns no value. If the catalog
+is back when the dialog opens, the form would hold empty fields for options that are stored — advanced ones the
+form does not even list among them. The view therefore says so itself (`rclone_withheld`), and the dialog shows a
+note and does not save such a destination until the page is reloaded and the view is whole.
 
 ### 5. The form
 
@@ -210,15 +231,27 @@ once, which costs more than it protects.
 rclone works with the clear password and with the parts of a token, so those are what an error of its could
 carry. `scrub` removes from rclone's error text:
 
-- `Dest.Secrets`, filled by the service: the stored value of every secret option, and for a password option its
-  clear text as well (`storage.Reveal`);
-- the `access_token` and `refresh_token` inside the `token` of the configuration **as it is now** — the keeper's
-  text when rclone rewrote it, for provider and custom configurations alike.
+- `Dest.Secrets`, filled by the service: the stored value of every option the catalog marks secret **or does not
+  describe**, and for a password option its clear text as well (`storage.Reveal`);
+- from the stored configuration **and from every configuration rclone left during the operation** (the keeper
+  accumulates them — a token rclone replaced is still valid for a while), in **every section** (a custom
+  configuration may wrap other remotes): the value of each option whose name is a credential's, its clear text
+  when it is obscured, and the `access_token`, `refresh_token` and `id_token` inside a token.
 
 Every rclone call takes back its configuration file (`done()`) before its error text is built, so a token
-refreshed by the failing call itself is already known. Values of three characters or fewer are not replaced, as
-for the S3 keys today: replacing `ab` everywhere would destroy the message and hide nothing a guess would not
-find.
+refreshed by the failing call itself is already known. Every non-empty secret is replaced, however short, the
+longest first so that a secret beginning with another does not keep its tail. Whether an error means "the file
+is not there" is told from rclone's **exit status** (3, directory not found; 4, file not found), never from its
+words — "no such host" is a failed connection, and a short secret replaced in the text may be part of any word —
+and carried as a typed error to `exists`, `Open` and `Delete`. Any other failure keeps the stored entry: `Delete`
+fails and the backup stays in the catalog.
+
+A download (`rclone cat`) ends for its reader only when rclone exits with success: at the end of its output the
+process is waited for, its configuration file taken back, and a failure returned as a read error with the same
+scrubbed text, so a file cut short is never taken for a whole one.
+
+When the catalog cannot be read, the service cannot tell which options of a provider destination are secret:
+every stored option but `type` is then treated as one, and its clear text is tried as well.
 
 ### 8. API
 
@@ -254,5 +287,6 @@ its backends.
 
 ## Migration
 
-`Storage.RcloneProvider` is added by the automatic migration with an empty default. Existing rclone destinations
+`Storage.RcloneProvider` is added by the automatic migration; rows that existed before it hold NULL, which is
+read and compared as the empty provider (the conditional write of decision 3 included). Existing rclone destinations
 are custom configurations and keep working unchanged; they gain the write-back of decision 6.

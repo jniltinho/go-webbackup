@@ -165,7 +165,7 @@ func (s *Service) NotifyRun(runID uint) error {
 		b.WriteString("\n")
 	}
 	b.WriteString("\nLog\n" + d.Log)
-	subject := fmt.Sprintf("[go-webbackup] %s: %s (%s)", strings.ToUpper(d.Status), d.JobName, d.ServerName)
+	subject := fmt.Sprintf("[%s] %s: %s (%s)", s.Settings().AppName, strings.ToUpper(d.Status), d.JobName, d.ServerName)
 	if err := s.SendMail(strings.Split(job.Recipients, ", "), subject, b.String()); err != nil {
 		s.System("error", "notify.mail", d.JobName, err.Error())
 		return err

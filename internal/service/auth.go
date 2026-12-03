@@ -86,7 +86,7 @@ func (s *Service) Login(username, password, ip string) (string, *model.User, err
 	token := base64.RawURLEncoding.EncodeToString(b)
 	now := time.Now()
 	if err := s.DB.Create(&model.Session{TokenHash: tokenHash(token), UserID: u.ID, CreatedAt: now,
-		ExpiresAt: now.Add(time.Duration(s.Cfg.SessionHours) * time.Hour)}).Error; err != nil {
+		ExpiresAt: now.Add(time.Duration(s.Settings().SessionHours) * time.Hour)}).Error; err != nil {
 		return "", nil, err
 	}
 	s.DB.Model(&u).Update("last_login_at", now)
@@ -106,7 +106,7 @@ func (s *Service) SessionUser(token string) (*model.User, error) {
 	if s.DB.First(&u, ses.UserID).Error != nil || !u.Enabled {
 		return nil, unauth
 	}
-	life := time.Duration(s.Cfg.SessionHours) * time.Hour
+	life := time.Duration(s.Settings().SessionHours) * time.Hour
 	if time.Until(ses.ExpiresAt) < life-5*time.Minute { // at most one write every five minutes
 		s.DB.Model(&ses).Update("expires_at", time.Now().Add(life))
 	}

@@ -71,12 +71,13 @@ function hint(o) {
 }
 
 function body() {
-  if (f.kind !== 'rclone' || !current.value) return { ...f, rclone_provider: '' }
+  if (f.kind !== 'rclone' || provider.value === 'custom') return { ...f, rclone_provider: '' }
   const options = {}
   for (const o of current.value.options) options[o.name] = o.bool ? String(opts[o.name]) : opts[o.name]
   for (const line of extra.value.split('\n').filter((l) => l.trim())) {
     const i = line.indexOf('=')
-    options[(i < 0 ? line : line.slice(0, i)).trim()] = i < 0 ? '' : line.slice(i + 1).trim()
+    // only the blank after "=" is dropped: a password may begin or end with one (the server trims the other values)
+    options[(i < 0 ? line : line.slice(0, i)).trim()] = i < 0 ? '' : line.slice(i + 1).replace(/^ /, '')
   }
   return { ...f, rclone_config: '', rclone_provider: current.value.name, rclone_options: options }
 }
@@ -91,7 +92,14 @@ const otherErrs = computed(() =>
     .join(' · '),
 )
 
+// a provider whose form did not load is not saved: neither blind, nor as a custom configuration
+// nor is one that was listed while rclone could not describe its provider (the server says so): every option
+// was then withheld as a secret, and the form would send them all back empty
+const withheld = computed(() => !!s.rclone_withheld && provider.value === s.rclone_provider)
+const unloaded = computed(() => f.kind === 'rclone' && provider.value !== 'custom' && (!current.value || withheld.value))
+
 async function submit() {
+  if (unloaded.value) return
   if (await save(() => api(s.id ? 'PUT' : 'POST', s.id ? `/storages/${s.id}` : '/storages', body()))) {
     toast.success(t('Destination saved'))
     emit('saved')
@@ -156,6 +164,11 @@ async function submit() {
 
     <template v-else>
       <div class="section">rclone</div>
+      <p v-if="withheld" class="note warn mb-3">
+        {{
+          t('This destination was read while rclone could not list its providers. Close this window and reload the page before editing it.')
+        }}
+      </p>
       <p v-if="catalogError" class="note warn mb-3">
         {{ t('The provider list could not be read ({error}). A custom configuration can still be used.', { error: catalogError }) }}
       </p>

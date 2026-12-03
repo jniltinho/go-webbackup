@@ -4,7 +4,7 @@ import { Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
 import { api, can } from '../api'
 import { t } from '../i18n'
 import { act, remove, useList } from '../list'
-import { when } from '../util'
+import { relative, when } from '../util'
 import StatusBadge from '../components/StatusBadge.vue'
 import JobDialog from '../components/dialogs/JobDialog.vue'
 import RunDetailDialog from '../components/dialogs/RunDetailDialog.vue'
@@ -42,14 +42,14 @@ async function run(j) {
     <h1 class="page-title">{{ t('Jobs') }}</h1>
     <button v-if="can('manage')" type="button" class="btn" @click="editing = {}"><Plus size="1.07rem" /> {{ t('New job') }}</button>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
-          <th>{{ t('Name') }}</th>
-          <th>{{ t('Server') }}</th>
+          <th class="trunc w-[50%]">{{ t('Name') }}</th>
+          <th class="trunc">{{ t('Server') }}</th>
           <th>{{ t('Databases') }}</th>
-          <th>{{ t('Destination') }}</th>
+          <th class="trunc">{{ t('Destination') }}</th>
           <th>{{ t('Schedule') }}</th>
           <th>{{ t('Next run') }}</th>
           <th>{{ t('Retention') }}</th>
@@ -59,17 +59,28 @@ async function run(j) {
       </thead>
       <tbody>
         <tr v-for="j in items" :key="j.id">
-          <td class="font-semibold">{{ j.name }} <span v-if="!j.enabled" class="badge ml-1">{{ t('disabled') }}</span></td>
-          <td>{{ j.server_name }}</td>
+          <td class="trunc font-semibold" :title="j.name">{{ j.name }}</td>
+          <td class="trunc" :title="j.server_name">{{ j.server_name }}</td>
           <td>{{ scope(j) }}</td>
-          <td>{{ j.storage_name }}</td>
-          <td class="mono">{{ j.cron || '—' }}</td>
-          <td>{{ j.enabled && j.next_run ? when(j.next_run) : '—' }}</td>
+          <td class="trunc" :title="j.storage_name">{{ j.storage_name }}</td>
+          <!-- "disabled" is the schedule's state (the job still runs by hand), so it is said beside the schedule -->
+          <td>
+            <span class="mono">{{ j.cron || '—' }}</span>
+            <span v-if="j.cron && !j.enabled" class="badge ml-2">{{ t('disabled') }}</span>
+          </td>
+          <!-- how soon or how long ago, then when: the instant is beside it where the window is wide enough for
+               every column, and in the cell's title everywhere (as in the dashboard) -->
+          <td v-if="j.enabled && j.next_run" :title="when(j.next_run)">
+            {{ relative(j.next_run) }}
+            <time class="mono ml-2 text-fg-muted max-2xl:hidden" :datetime="j.next_run">{{ when(j.next_run) }}</time>
+          </td>
+          <td v-else>—</td>
           <td>{{ retention(j) }}</td>
           <td>
             <button v-if="j.last_run" type="button" class="lastrun" :title="t('Open the run')" @click="watching = j.last_run.id">
               <StatusBadge :status="j.last_run.status" />
-              <span class="text-fg-muted">{{ when(j.last_run.created_at) }}</span>
+              <span>{{ relative(j.last_run.created_at) }}</span>
+              <time class="mono text-fg-muted max-2xl:hidden" :datetime="j.last_run.created_at">{{ when(j.last_run.created_at) }}</time>
             </button>
             <span v-else class="text-fg-muted">{{ t('never') }}</span>
           </td>
@@ -125,7 +136,7 @@ async function run(j) {
   min-height: 1.75rem;
   cursor: pointer;
 }
-.lastrun:hover span:last-child {
+.lastrun:hover span:last-of-type {
   color: var(--color-fg-strong);
   text-decoration: underline;
 }

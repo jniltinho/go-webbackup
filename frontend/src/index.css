@@ -1,0 +1,6 @@
+/* The entry: Tailwind, the contract of the themes (its @theme stays at the top level), then the console's own classes
+ * (style.css) as the components layer, under the utilities — so a utility written beside one of them wins
+ * (inp w-[8rem], hint mt-0), which it does not against a rule outside every layer. */
+@import 'tailwindcss';
+@import './themes/contract.css';
+@import './style.css' layer(components);

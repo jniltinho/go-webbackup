@@ -46,3 +46,44 @@
       providers have their token field, no command option); SFTP (password) and WebDAV destinations created from
       the form, `rclone reveal` gives the password back, tested, a backup stored, downloaded with a matching
       checksum, deleted
+
+## 6. Second review
+
+- [x] 6.1 `ValidateRclone`: section names are plain remote names (regression: `[:sftp,…,ssh='…']`)
+- [x] 6.2 `scrub`: every section, every configuration rclone left, options the catalog does not describe
+- [x] 6.3 `saveStorage`: the lifecycle counts and the write in one transaction; create and update branch
+- [x] 6.4 Test: a refresh inside `SaveStorage`'s own read/write window (query callback)
+- [x] 6.5 Dialog: a provider whose form did not load is not sent as a custom configuration; a value of
+      *Other options* keeps its blanks
+
+## 7. Third review
+
+- [x] 7.1 `scrub`: every non-empty secret, longest first; test with a failing call that refreshed its token
+- [x] 7.2 `dest()`: without the catalog every stored option of a provider destination is a secret
+- [x] 7.3 `saveStorage`: the write is conditional on the location fields too; test of an edit racing another
+- [x] 7.4 Test: a queued run alone freezes the destination
+- [x] 7.5 Dialog: no save while the selected provider's form is not loaded
+
+## 8. Fourth review
+
+- [x] 8.1 The conditional write reads a NULL provider (a row older than the column) as the empty one; test
+- [x] 8.2 Section names: `.`, `+`, `@` and letters of any script may begin a remote name, as in rclone; tests
+- [x] 8.3 Tests of `dest()`: secrets of an unknown option (stored and revealed) and of every option without the catalog
+- [x] 8.4 Dialog: a destination listed without the catalog is not saved until reloaded
+
+## 9. Fifth review
+
+- [x] 9.1 `StorageView.RcloneWithheld`: the view says when it was made without the catalog; the dialog relies on
+      that flag instead of guessing from the option names (advanced options are not in the form's metadata)
+
+## 10. Sixth review
+
+- [x] 10.1 A missing file is recognised from rclone's text before secrets are replaced (`absentError`); test with a
+      one-letter secret
+- [x] 10.2 A line break at either end of an option value is refused (the trim keeps it); test
+
+## 11. Seventh review
+
+- [x] 11.1 Absence is told from rclone's exit status (3 or 4), not from its words: a name that does not resolve
+      ("no such host") fails `Open` and `Delete` and keeps the stored entry; test
+- [x] 11.2 `rclone cat` failing after its first bytes is a read error (scrubbed), not the end of the file; test

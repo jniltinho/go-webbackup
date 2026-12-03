@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 // Provider is a storage service the installed rclone can write to, as rclone's own catalog describes it.
@@ -242,6 +243,7 @@ func Reveal(s string) string {
 type Keeper struct {
 	mu   sync.Mutex
 	conf string
+	seen []string // the credentials of every configuration rclone left: scrubbed from its errors
 	// Save persists a rewritten configuration.
 	Save func(conf string)
 }
@@ -255,6 +257,15 @@ func (k *Keeper) current() string {
 	return k.conf
 }
 
+func (k *Keeper) secrets() []string {
+	if k == nil {
+		return nil
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return slices.Clone(k.seen)
+}
+
 // took compares what rclone left with what it was given.
 func (k *Keeper) took(given, left string) {
 	if k == nil || left == given || strings.TrimSpace(left) == "" || ValidateRclone(left) != nil {
@@ -263,20 +274,32 @@ func (k *Keeper) took(given, left string) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.conf = left
+	k.seen = append(k.seen, confSecrets(left)...)
 	if k.Save != nil {
 		k.Save(left)
 	}
 }
 
-// tokenSecrets are the secrets inside an OAuth token, which is stored as JSON.
-func tokenSecrets(conf string) (out []string) {
-	var tok map[string]any
-	if json.Unmarshal([]byte(Section(conf)["token"]), &tok) != nil {
-		return nil
-	}
-	for _, k := range []string{"access_token", "refresh_token"} {
-		if s, _ := tok[k].(string); s != "" {
-			out = append(out, s)
+// confSecrets are the credentials a configuration holds, in every section (a wrapper's remotes included): the
+// value of each option named as one, its clear text when rclone obscured it, and the parts of an OAuth token.
+func confSecrets(conf string) (out []string) {
+	for _, line := range strings.Split(conf, "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		k, v = strings.TrimSpace(k), unquote(strings.TrimSpace(v))
+		if !ok || !secret(k, false, false) {
+			continue
+		}
+		out = append(out, v)
+		if clear := Reveal(v); utf8.ValidString(clear) {
+			out = append(out, clear)
+		}
+		var tok map[string]any
+		if json.Unmarshal([]byte(v), &tok) == nil {
+			for _, part := range []string{"access_token", "refresh_token", "id_token"} {
+				if t, _ := tok[part].(string); t != "" {
+					out = append(out, t)
+				}
+			}
 		}
 	}
 	return out

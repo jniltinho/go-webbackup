@@ -35,9 +35,9 @@ async function copy(sum) {
 <template>
   <div class="page-head">
     <h1 class="page-title">{{ t('Backups') }}</h1>
-    <div class="flex items-end gap-3">
-      <label><span class="lbl">{{ t('Server') }}</span><input v-model.trim="f.server" class="inp w-[12rem]" /></label>
-      <label><span class="lbl">{{ t('Database') }}</span><input v-model.trim="f.database" class="inp w-[12rem]" /></label>
+    <div class="filters">
+      <label><span class="lbl">{{ t('Server') }}</span><input v-model.trim="f.server" class="inp w-[11rem]" /></label>
+      <label><span class="lbl">{{ t('Database') }}</span><input v-model.trim="f.database" class="inp w-[11rem]" /></label>
       <label>
         <span class="lbl">{{ t('Status') }}</span>
         <select v-model="f.status" class="inp w-auto">
@@ -48,15 +48,15 @@ async function copy(sum) {
       </label>
     </div>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
           <th>{{ t('Date') }}</th>
-          <th>{{ t('Server') }}</th>
-          <th>{{ t('Database') }}</th>
-          <th>{{ t('Job') }}</th>
-          <th>{{ t('Destination') }}</th>
+          <th class="trunc">{{ t('Server') }}</th>
+          <th class="trunc w-[20%]">{{ t('Database') }}</th>
+          <th class="trunc w-[40%]">{{ t('Job') }}</th>
+          <th class="trunc">{{ t('Destination') }}</th>
           <th class="num">{{ t('Size') }}</th>
           <th>{{ t('Kept as') }}</th>
           <th>SHA-256</th>
@@ -66,14 +66,14 @@ async function copy(sum) {
       </thead>
       <tbody>
         <tr v-for="b in items" :key="b.id">
-          <td>{{ when(b.created_at) }}</td>
-          <td>{{ b.server_name }}</td>
-          <td class="mono font-semibold" :title="b.path">{{ b.database }}</td>
-          <td>{{ b.job_name }}</td>
-          <td>{{ b.storage_name }}</td>
+          <td class="mono">{{ when(b.created_at) }}</td>
+          <td class="trunc" :title="b.server_name">{{ b.server_name }}</td>
+          <td class="trunc mono font-semibold" :title="b.path">{{ b.database }}</td>
+          <td class="trunc" :title="b.job_name">{{ b.job_name }}</td>
+          <td class="trunc" :title="b.storage_name">{{ b.storage_name }}</td>
           <td class="mono num">{{ bytes(b.bytes) }}</td>
-          <td>
-            <span class="badge" :class="{ info: b.class !== 'daily' }">{{ classes()[b.class] || b.class }}</span>
+          <td class="fit">
+            <span class="badge status" :class="{ info: b.class !== 'daily' }">{{ classes()[b.class] || b.class }}</span>
           </td>
           <td>
             <button
@@ -83,10 +83,10 @@ async function copy(sum) {
               :aria-label="t('Copy the checksum')"
               @click="copy(b.sha256)"
             >
-              {{ b.sha256.slice(0, 12) }}… <Copy size="0.93rem" aria-hidden="true" />
+              {{ b.sha256.slice(0, 8) }}… <Copy size="0.93rem" aria-hidden="true" />
             </button>
           </td>
-          <td><StatusBadge :status="b.status" /></td>
+          <td class="fit"><StatusBadge :status="b.status" /></td>
           <td>
             <div v-if="b.status === 'stored'" class="acts">
               <a

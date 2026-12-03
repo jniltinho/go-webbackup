@@ -9,6 +9,10 @@ export const themes = [
   { id: 'tape', name: 'Tape', scheme: 'dark', surface: 'flat' },
   { id: 'high-contrast', name: 'High contrast', scheme: 'dark', surface: 'flat' },
   { id: 'windows-xp', name: 'Windows XP', scheme: 'light', surface: 'volume' },
+  { id: 'windows-98', name: 'Windows 98', scheme: 'light', surface: 'volume' },
+  { id: 'macos', name: 'Mac OS', scheme: 'light', surface: 'flat' },
+  { id: 'macos-dark', name: 'Mac OS Dark', scheme: 'dark', surface: 'flat' },
+  { id: 'matrix', name: 'Matrix', scheme: 'dark', surface: 'flat' },
 ]
 export const surfaces = ['flat', 'volume']
 

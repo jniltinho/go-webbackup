@@ -55,6 +55,7 @@ const fakeRclone = `#!/bin/sh
 [ "$(stat -c %a "$RCLONE_CONFIG")" = 600 ] || { echo "config file mode is not 600" >&2; exit 9; }
 cp "$RCLONE_CONFIG" "$FAKE_ROOT/last.conf"
 [ -n "$FAKE_REFRESH" ] && printf '%s\n' "$FAKE_REFRESH" > "$RCLONE_CONFIG"
+[ -n "$FAKE_ERR" ] && { echo "$FAKE_ERR" >&2; exit 5; }
 p() { echo "$FAKE_ROOT/$(echo "$1" | tr ':' '/')"; }
 cmd=$1; shift
 [ "$cmd" = backend ] && { echo "{\"Features\":{\"PutStream\":${FAKE_STREAM:-true},\"Move\":true,\"Copy\":true}}"; exit 0; }
@@ -64,7 +65,7 @@ rcat) f=$(p "$1"); mkdir -p "$(dirname "$f")"
   cat > "$f.up" || exit 1
   [ -n "$FAKE_FAIL" ] && { echo "2026/12/03 03:05:00 ERROR : AccessDenied secretKEY123" >&2; rm -f "$f.up"; exit 1; }
   mv "$f.up" "$f" ;;
-cat) cat "$(p "$1")" ;;
+cat) cat "$(p "$1")"; if [ -n "$FAKE_CAT_FAIL" ]; then echo "read failed secretKEY123" >&2; exit 1; fi ;;
 moveto) mv "$(p "$1")" "$(p "$2")" ;;
 deletefile) rm "$(p "$1")" 2>/dev/null || { echo "object not found" >&2; exit 4; } ;;
 lsjson) [ -f "$(p "$1")" ] && echo '[{"Name":"x"}]' || { echo "directory not found" >&2; exit 3; } ;;
@@ -157,12 +158,41 @@ func TestRclone(t *testing.T) {
 	if b, _ := os.ReadFile(root + "/box/backups/db/a.sql.gz"); string(b) != "data" {
 		t.Fatalf("stored %q", b)
 	}
+	// a secret of one letter is taken out of rclone's "not found" as well: the absence must still be recognised
+	rc.Secrets = []string{"o"}
 	if _, err := rc.Open(ctx, "db/none"); err != ErrNotFound {
 		t.Fatalf("want ErrNotFound, got %v", err)
 	}
 	if err := rc.Delete(ctx, "db/none"); err != nil {
 		t.Fatalf("deleting a missing file: %v", err)
 	}
+	// a failure that is not rclone's "not there" status never counts as absence, whatever its words: a host that
+	// does not resolve must not make a stored backup look deleted
+	t.Setenv("FAKE_ERR", "dial tcp: lookup backup.example.com: no such host")
+	if _, err := rc.Open(ctx, "db/a.sql.gz"); err == nil || err == ErrNotFound {
+		t.Fatalf("a name that does not resolve is not a missing file: %v", err)
+	}
+	if err := rc.Delete(ctx, "db/a.sql.gz"); err == nil {
+		t.Fatal("Delete reported a file gone that it could not reach")
+	}
+	t.Setenv("FAKE_ERR", "")
+	if _, err := os.Stat(root + "/box/backups/db/a.sql.gz"); err != nil {
+		t.Fatal("the stored file must still be there")
+	}
+	// a download that breaks after its first bytes is an error to the reader, not a short file
+	rc.Secrets = []string{"secretKEY123"}
+	t.Setenv("FAKE_CAT_FAIL", "1")
+	r, err := rc.Open(ctx, "db/a.sql.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := io.ReadAll(r)
+	r.Close()
+	if err == nil || string(b) != "data" || strings.Contains(err.Error(), "secretKEY123") || !strings.Contains(err.Error(), "read failed") {
+		t.Fatalf("broken download: %q, %v", b, err)
+	}
+	t.Setenv("FAKE_CAT_FAIL", "")
+	rc.Secrets = nil
 	if ValidateRclone("type = s3") == nil || ValidateRclone("[a]\nhost=x") == nil {
 		t.Fatal("malformed rclone configurations must be refused")
 	}

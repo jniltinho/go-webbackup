@@ -44,16 +44,16 @@ async function test(s) {
     <h1 class="page-title">{{ t('Servers') }}</h1>
     <button v-if="can('manage')" type="button" class="btn" @click="editing = {}"><Plus size="1.07rem" /> {{ t('New server') }}</button>
   </div>
-  <div class="overflow-x-auto">
+  <div class="card scroller">
     <table class="tbl">
       <thead>
         <tr>
           <th>{{ t('Name') }}</th>
           <th>{{ t('Engine') }}</th>
-          <th>{{ t('Database address') }}</th>
+          <th class="trunc w-[45%]">{{ t('Database address') }}</th>
           <th>{{ t('Access') }}</th>
           <th>{{ t('Encryption') }}</th>
-          <th>{{ t('Jobs') }}</th>
+          <th class="num">{{ t('Jobs') }}</th>
           <th><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
@@ -61,15 +61,15 @@ async function test(s) {
         <tr v-for="s in items" :key="s.id">
           <td class="font-semibold">{{ s.name }}</td>
           <td>{{ engines()[s.engine] }}</td>
-          <td class="mono">{{ s.db_user }}@{{ s.host }}:{{ s.port }}</td>
+          <td class="trunc mono" :title="`${s.db_user}@${s.host}:${s.port}`">{{ s.db_user }}@{{ s.host }}:{{ s.port }}</td>
           <td>
-            <span v-if="s.mode === 'ssh'" class="badge info">SSH</span>
-            <span v-else class="badge">{{ t('Direct') }}</span>
+            <span v-if="s.mode === 'ssh'" class="badge status info">SSH</span>
+            <span v-else class="badge status">{{ t('Direct') }}</span>
             <span v-if="s.mode === 'ssh'" class="mono ml-2">{{ s.ssh_user }}@{{ s.ssh_host }}:{{ s.ssh_port }}</span>
             <span v-if="s.mode === 'ssh' && !s.ssh_fingerprint" class="badge warn ml-2">{{ t('not tested') }}</span>
           </td>
           <td>{{ tls()[s.tls] }}</td>
-          <td>{{ s.jobs }}</td>
+          <td class="mono num">{{ s.jobs }}</td>
           <td>
             <div class="acts">
               <button
