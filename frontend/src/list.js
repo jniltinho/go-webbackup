@@ -26,7 +26,8 @@ export function useList(path, every = 0) {
   let timer
   onMounted(() => {
     load()
-    if (every) timer = setInterval(load, every)
+    // a hidden tab does not ask: it reads again at the first tick after it shows
+    if (every) timer = setInterval(() => document.hidden || load(), every)
   })
   onUnmounted(() => clearInterval(timer))
   return { items, total, loading, error, load }

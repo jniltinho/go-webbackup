@@ -93,7 +93,7 @@ const rate = computed(() => {
           <h2>{{ t('Latest runs') }}</h2>
           <span class="flex items-center gap-4">
             <span v-if="running" class="badge info live">{{ running }} {{ t('running') }}</span>
-            <RouterLink to="/runs" class="inline-flex items-center gap-1.5">
+            <RouterLink to="/jobs" class="inline-flex items-center gap-1.5">
               {{ t('All runs') }} <ArrowRight size="1rem" aria-hidden="true" />
             </RouterLink>
           </span>

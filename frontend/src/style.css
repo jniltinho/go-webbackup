@@ -102,6 +102,11 @@ a:hover {
   background: var(--color-header-bar);
 }
 
+/* the head of a second list on the same page */
+.page-head.sub {
+  margin-top: 1.25rem;
+}
+
 /* The filters of a list, in its page head: each field with its label before it, all one control high, so the head
    of a page with filters is as tall as any other; they take the rest of the row and, in a narrow window, wrap
    inside it under each other while the title stays where it is */
@@ -743,12 +748,14 @@ input[type='checkbox'] {
   height: 0.45rem;
   background: currentColor;
 }
-/* a status, or a kind in a column of kinds (daily, yearly; a role): every one with its lamp, so the words begin
-   under each other; the lamp of one without a tone (deleted, daily) is hollow. 7.6rem is the least width; in a
-   table the cell is .fit, where every badge is as wide as the longest of its column, whatever the words. */
+/* a status, or a kind in a column of kinds (daily, yearly; a role): every one with its lamp; the lamp of one
+   without a tone (deleted, daily) is hollow. 7.6rem is the least width; in a table the cell is .fit, where every
+   badge is as wide as the longest of its column. Lamp and word sit in the middle of that width: the room a short
+   word leaves is shared by both sides instead of gathering on the right. */
 .badge.status {
+  justify-content: center;
   min-width: 7.6rem;
-  padding-left: 0.4rem;
+  padding-inline: 0.5rem;
 }
 .badge.status:not(.ok, .err, .warn, .info)::before {
   content: '';

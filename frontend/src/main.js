@@ -11,8 +11,8 @@ const pages = [
   ['/', 'Dashboard', 'activity', () => import('./pages/Dashboard.vue')],
   ['/servers', 'Servers', 'config', () => import('./pages/Servers.vue')],
   ['/storage', 'Storage', 'config', () => import('./pages/Storage.vue')],
-  ['/jobs', 'Jobs', 'config', () => import('./pages/Jobs.vue')],
-  ['/runs', 'Runs', 'activity', () => import('./pages/Runs.vue')],
+  // jobs and their runs are one screen; a role without 'config' sees the runs alone
+  ['/jobs', 'Jobs', 'activity', () => import('./pages/Activity.vue')],
   ['/backups', 'Backups', 'activity', () => import('./pages/Backups.vue')],
   ['/audit', 'Audit', 'audit', () => import('./pages/Audit.vue')],
   ['/users', 'Users', 'admin', () => import('./pages/Users.vue')],
@@ -23,6 +23,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     ...pages.map(([path, title, perm, component]) => ({ path, component, meta: { title, perm } })),
+    { path: '/runs', redirect: '/jobs' }, // the address the runs had
     { path: '/:p(.*)*', redirect: '/' },
   ],
 })

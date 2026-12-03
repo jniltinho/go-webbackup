@@ -40,6 +40,34 @@ type JobView struct {
 	LastRun     *model.Run `json:"last_run"`
 	Active      bool       `json:"active"`
 	NextRun     *time.Time `json:"next_run"`
+	// Progress is set while the last run is active: how far it is, for the list to show without opening it.
+	Progress *RunProgress `json:"progress,omitempty"`
+}
+
+// RunProgress is how far an active run is: databases finished of all, the one in hand, bytes written so far.
+type RunProgress struct {
+	Done    int    `json:"done"`
+	Total   int    `json:"total"`
+	Current string `json:"current"`
+	Bytes   int64  `json:"bytes"`
+}
+
+func (s *Service) progress(runID uint) *RunProgress {
+	var items []model.RunItem
+	s.DB.Select("database", "status", "bytes").Where("run_id = ?", runID).Order("id").Find(&items)
+	p := &RunProgress{Total: len(items)}
+	for _, it := range items {
+		switch it.Status {
+		case model.StatusPending:
+			continue
+		case model.StatusRunning:
+			p.Current = it.Database
+		default:
+			p.Done++
+		}
+		p.Bytes += it.Bytes
+	}
+	return p
 }
 
 func clean(list []string) []string {
@@ -73,6 +101,9 @@ func (s *Service) jobView(j model.Job) JobView {
 	if s.DB.Omit("log").Where("job_id = ?", j.ID).Order("id DESC").First(&last).Error == nil {
 		v.LastRun = &last
 		v.Active = oneOf(last.Status, model.StatusQueued, model.StatusRunning)
+		if v.Active {
+			v.Progress = s.progress(last.ID)
+		}
 	}
 	if j.Enabled {
 		v.NextRun = s.nextRun(j.Cron)

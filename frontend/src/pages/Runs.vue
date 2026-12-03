@@ -11,6 +11,8 @@ import StatusBadge from '../components/StatusBadge.vue'
 import RunDetailDialog from '../components/dialogs/RunDetailDialog.vue'
 import LoadingNote from '../components/LoadingNote.vue'
 
+// embedded: the second list of the jobs screen, under a heading of its own
+defineProps({ embedded: Boolean })
 const limit = 50
 const status = ref('')
 const offset = ref(0)
@@ -30,11 +32,12 @@ async function cancel(r) {
     return
   if (await act(() => api('POST', `/runs/${r.id}/cancel`), t('Run #{id}: cancel requested', { id: r.id }))) load()
 }
+defineExpose({ load })
 </script>
 
 <template>
-  <div class="page-head">
-    <h1 class="page-title">{{ t('Runs') }}</h1>
+  <div class="page-head" :class="{ sub: embedded }">
+    <component :is="embedded ? 'h2' : 'h1'" class="page-title">{{ t('Runs') }}</component>
     <div class="filters">
       <label>
         <span class="lbl">{{ t('Status') }}</span>
