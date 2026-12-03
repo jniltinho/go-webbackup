@@ -168,7 +168,6 @@ Both read these variables from your shell or from a `.env` file beside them:
 | `GO_WEBBACKUP_TIMEZONE` | `UTC` | The time zone of the schedules and of the dates in file names |
 | `GO_WEBBACKUP_TLS_MODE` | `off` | `off`, `self-signed` or `cert` ([Standalone HTTPS](standalone-https.md)) |
 | `GO_WEBBACKUP_ADMIN_PASSWORD` | empty | The first administrator's password, first start only; empty generates one |
-| `VERSION` | `dev` | The version compiled into the binary when the image is built here |
 
 Where the data is: `./data` beside the Compose file holds everything the console keeps (the database, the secret
 key, the generated password and certificate, local-directory destinations under `/data`). Docker makes the
@@ -189,14 +188,19 @@ Things to know about the one-container-per-service file:
 
 ## Build the image yourself
 
-From a checkout of the repository, with nothing but Docker, add `--build` to either Compose command:
+The Compose files only name the published image; they do not build. From a checkout of the repository, with
+nothing but Docker, build the image under that same name and start it:
 
 ```bash
-docker compose up -d --build
+make docker
 ```
 
-The image is then built from the source tree instead of pulled. `make run` is that command, and `make docker`
-builds the image alone, as `go-webbackup:latest`.
+```bash
+docker compose up -d
+```
+
+`make run` is the two together. Compose uses the image it finds on the machine, so the one you built is the one
+that runs (`docker compose pull` goes back to the published one).
 
 ## Stopping and restarting
 

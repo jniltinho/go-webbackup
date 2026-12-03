@@ -25,8 +25,8 @@ how the specification is kept, and how a release is made. How the parts fit toge
 | `make check` | What a commit must pass: `gofmt`, `go vet`, `vp check` (format, lint, types), and the tests |
 | `make dist` | The release archives for Linux amd64 and arm64 and `checksums.txt` in `dist/`, built inside Docker (`Dockerfile.build`) |
 | `make archives` | The same archives with the local Go, from an already built `web/dist` |
-| `make docker` | The all-in-one image, as `go-webbackup:latest` |
-| `make run` | `docker compose up -d --build`: the image built from this tree, on <http://localhost:8080> |
+| `make docker` | The all-in-one image, as `ghcr.io/jniltinho/go-webbackup:latest` (the name the Compose files use) |
+| `make run` | `make docker`, then `docker compose up -d`: the image built from this tree, on <http://localhost:8080> |
 
 The version compiled into the binary is `git describe` (or `VERSION=…`).
 

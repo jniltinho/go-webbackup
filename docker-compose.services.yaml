@@ -1,36 +1,55 @@
 # go-webbackup with each service in its own container: the console, the worker and Redis.
 #
-#   docker compose -f docker-compose.services.yaml up -d          # the published image → http://localhost:8080
-#   docker compose -f docker-compose.services.yaml up -d --build  # the image built from this source tree instead
+#   docker compose -f docker-compose.services.yaml up -d          # → http://localhost:8080
 #   docker compose -f docker-compose.services.yaml exec web cat /data/admin-password.txt
 #
 # The data is in ./data and ./redis beside this file. ./data is the same directory docker-compose.yaml (the all-in-one)
 # uses: stop that one before starting this, and the servers, jobs and backups are still there.
 # One worker only: the worker is also the scheduler.
-x-app: &app
-  image: ghcr.io/jniltinho/go-webbackup:latest
-  build:
-    context: .
-    args:
-      VERSION: ${VERSION:-dev}
-  restart: unless-stopped
-  # the console and the worker share the database, the secret key and the local-directory destinations
-  volumes:
-    - ./data:/data
-  environment: &env
-    GO_WEBBACKUP_REDIS_ADDR: redis:6379
-    # the time zone of the schedules and of the dates in file names
-    GO_WEBBACKUP_TIMEZONE: ${GO_WEBBACKUP_TIMEZONE:-UTC}
-    # off | self-signed | cert (then also GO_WEBBACKUP_TLS_CERT_FILE and GO_WEBBACKUP_TLS_KEY_FILE)
-    GO_WEBBACKUP_TLS_MODE: ${GO_WEBBACKUP_TLS_MODE:-off}
-
 services:
-  # ./data is made by Docker as root; the console runs as an unprivileged user (uid 10001) and must own it
-  init:
-    <<: *app
-    user: root
-    entrypoint: ["chown", "webbackup:webbackup", "/data"]
-    restart: "no"
+  web:
+    image: ghcr.io/jniltinho/go-webbackup:latest
+    command: ["go-webbackup", "serve"]
+    restart: unless-stopped
+    ports:
+      # loopback only: put a reverse proxy in front, or turn TLS on and publish "8080:8080"
+      - "127.0.0.1:${GO_WEBBACKUP_PORT:-8080}:8080"
+    environment:
+      GO_WEBBACKUP_REDIS_ADDR: redis:6379
+      # the time zone of the schedules and of the dates in file names (the same in the worker)
+      GO_WEBBACKUP_TIMEZONE: ${GO_WEBBACKUP_TIMEZONE:-UTC}
+      # off | self-signed | cert (then also GO_WEBBACKUP_TLS_CERT_FILE and GO_WEBBACKUP_TLS_KEY_FILE)
+      GO_WEBBACKUP_TLS_MODE: ${GO_WEBBACKUP_TLS_MODE:-off}
+      # first start only; without it a password is generated into /data/admin-password.txt
+      GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
+    volumes:
+      - ./data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: ghcr.io/jniltinho/go-webbackup:latest
+    command: ["go-webbackup", "worker"]
+    restart: unless-stopped
+    environment:
+      GO_WEBBACKUP_REDIS_ADDR: redis:6379
+      GO_WEBBACKUP_TIMEZONE: ${GO_WEBBACKUP_TIMEZONE:-UTC}
+    # the console and the worker share the database, the secret key and the local-directory destinations
+    volumes:
+      - ./data:/data
+    # the image's health check asks the console; this container has none (the console's own check covers the worker)
+    healthcheck:
+      disable: true
+    # the worker stops its dump and hands the run back to the queue
+    stop_grace_period: 60s
+    depends_on:
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
 
   redis:
     image: redis:8-alpine
@@ -45,32 +64,10 @@ services:
       timeout: 3s
       retries: 10
 
-  web:
-    <<: *app
-    command: ["go-webbackup", "serve"]
-    ports:
-      # loopback only: put a reverse proxy in front, or turn TLS on and publish "8080:8080"
-      - "127.0.0.1:${GO_WEBBACKUP_PORT:-8080}:8080"
-    environment:
-      <<: *env
-      # first start only; without it a password is generated into /data/admin-password.txt
-      GO_WEBBACKUP_ADMIN_PASSWORD: ${GO_WEBBACKUP_ADMIN_PASSWORD:-}
-    depends_on:
-      init:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-
-  worker:
-    <<: *app
-    command: ["go-webbackup", "worker"]
-    # the image's health check asks the console; this container has none (the console's own check covers the worker)
-    healthcheck:
-      disable: true
-    # the worker stops its dump and hands the run back to the queue
-    stop_grace_period: 60s
-    depends_on:
-      redis:
-        condition: service_healthy
-      web:
-        condition: service_started
+  # ./data is made by Docker as root; the console runs as an unprivileged user (uid 10001) and must own it
+  init:
+    image: ghcr.io/jniltinho/go-webbackup:latest
+    user: root
+    entrypoint: ["chown", "webbackup:webbackup", "/data"]
+    volumes:
+      - ./data:/data

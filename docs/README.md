@@ -38,7 +38,7 @@ for the console), published as release archives and as an all-in-one Docker imag
 | | For | What runs |
 |---|---|---|
 | **All-in-one image** | One host with Docker, a first look, production on one machine | Redis, `go-webbackup serve` and `go-webbackup worker` under supervisord, with `mariadb-client`, `postgresql-client-18`, `pigz` and `rclone`; state in `/data` |
-| **Compose, all in one** | The same container, described in a file | [`docker-compose.yaml`](../docker-compose.yaml): `docker compose up -d` pulls the published image; `--build` (or `make run`) builds it from the source tree |
+| **Compose, all in one** | The same container, described in a file | [`docker-compose.yaml`](../docker-compose.yaml): `docker compose up -d` pulls the published image and keeps the data in `./data` beside the file |
 | **Compose, one container per service** | Separate logs, restarts and limits for each process, and a Redis of its own | [`docker-compose.services.yaml`](../docker-compose.services.yaml): `redis`, `web` (`go-webbackup serve`) and `worker` (`go-webbackup worker`) on the same image and the same data volume |
 | **Release binary** | A Linux host without Docker | `go-webbackup serve` and `go-webbackup worker`, a Redis server you provide, and the client tools you install |
 

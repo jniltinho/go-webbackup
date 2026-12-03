@@ -2,7 +2,7 @@
 APP     := go-webbackup
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X go-webbackup/internal/server.Version=$(VERSION)
-IMAGE   ?= go-webbackup:latest
+IMAGE   ?= ghcr.io/jniltinho/go-webbackup:latest
 
 .PHONY: deps frontend build build-prod dist archives test check docker run
 
@@ -43,5 +43,5 @@ check: ## what CI checks: format, vet, lint, tests
 docker: ## the all-in-one image
 	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE) .
 
-run: ## start it on http://localhost:8080
-	docker compose up -d --build
+run: docker ## build the image and start it on http://localhost:8080
+	docker compose up -d
