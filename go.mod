@@ -1,10 +1,10 @@
 module go-webbackup
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/hibiken/asynq v0.26.0
-	github.com/labstack/echo/v5 v5.4.7
+	github.com/labstack/echo/v5 v5.5.0
 	github.com/libtnb/sqlite v1.3.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/robfig/cron/v3 v3.0.1

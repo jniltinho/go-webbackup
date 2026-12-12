@@ -5,11 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-12
+
 ### Added
 - systemd units for the console and the worker (`deploy/systemd`) and a how-to for Debian and Ubuntu that installs
   the release binary in `/opt/go-webbackup` with them ([docs/install-debian.md](docs/install-debian.md)).
 
 ### Changed
+- Echo v5.4.7 → v5.5.0 (fixes a stack overflow when a response is flushed from a `Before` callback, `Stream` and
+  `JSONP` errors that reached the client as an empty success, and binding, router and middleware bugs) and Go
+  1.27.4 → 1.27.5. No change to the API, the data or the configuration.
 - The Compose files keep the data in directories beside the file (`./data`, and `./redis` in
   `docker-compose.services.yaml`) instead of named volumes; a one-shot `init` service gives `./data` to the
   console's user. They no longer build the image: `make docker` (or `make run`) does. Coming from the named volume: stop the container and copy the volume's content into `./data`
@@ -67,4 +72,5 @@ or any rclone provider, with jobs, schedules, retention, roles and an audit trai
 - A demo with fictitious data (`docker/demo/compose.yaml` and `scripts/demo-seed.sh`).
 - Documentation in [`docs/`](docs/README.md), with diagrams and screenshots.
 
+[0.1.1]: https://github.com/jniltinho/go-webbackup/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jniltinho/go-webbackup/releases/tag/v0.1.0
